@@ -3,6 +3,15 @@ import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
 import {getDatabase,ref,onValue,get,set,runTransaction} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js';
 
+// Firebase may omit null-valued properties; compare the exact server records,
+ // ignoring object key order, rather than the normalized editor representation.
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])]));
+  return value;
+}
+function sameRecord(a,b) { return JSON.stringify(canonical(a))===JSON.stringify(canonical(b)); }
+
 const config = window.YIHUI_FIREBASE_CONFIG;
 const send = (name, detail={})=>window.dispatchEvent(new CustomEvent('yihui-firebase-'+name,{detail}));
 const configured = config && ['apiKey','authDomain','databaseURL','projectId','appId','adminUid'].every(k=>
@@ -15,16 +24,37 @@ if (!configured) {
     const auth=getAuth(app);
     const database=getDatabase(app);
     const library=ref(database,'library');
+    let connected=false,starting=false,subscribed=false;
     window.YihuiFirebase = {
       signIn: async(email,password)=>(await signInWithEmailAndPassword(auth,email,password)).user,
       signOut: ()=>signOut(auth),
       save: data=>set(library,data),
+      saveRecipe: async (recipe, expected) => {
+        if (auth.currentUser?.uid !== config.adminUid || !connected) throw Error('Not connected or authorized.');
+        const result=await runTransaction(library,current=>{
+          if (!current || !Array.isArray(current.categories) || !current.categories.includes(recipe.category) ||
+              (current.recipes!=null && !Array.isArray(current.recipes))) return undefined;
+          const rows=(current.recipes||[]).slice();
+          const index=rows.findIndex(row=>row?.id===recipe.id);
+          if (expected) {
+            if (index<0 || !sameRecord(rows[index],expected)) return undefined;
+            rows[index]={...rows[index],...recipe};
+          } else {
+            if (index>=0) return undefined;
+            rows.push(recipe);
+          }
+          return {...current,recipes:rows};
+        },{applyLocally:false});
+        if(!result.committed) {
+          const error=Error('The shared recipe or category changed.');error.code='recipe/conflict';throw error;
+        }
+        return result.snapshot.val();
+      },
       reload: async()=> (await get(library)).val(),
       initializeIfEmpty: data =>runTransaction(library,current=>current===null?data:undefined,{applyLocally:false}),
     };
     onAuthStateChanged(auth,user=>send('auth',{uid:user?.uid||null}),e=>send('error',{message:e.message}));
     // A freshly opened device must see a server-backed snapshot, not the embedded copy.
-    let connected=false,starting=false,subscribed=false;
     const fail=error=>send('error',{message:error.message||String(error)});
     onValue(ref(database,'.info/connected'),async connection=>{
       connected=connection.val()===true;

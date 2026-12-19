@@ -296,15 +296,166 @@ body.recipe-startup .app{display:block}body.recipe-startup .recipe-navigation,bo
 }
 @media(prefers-reduced-motion:reduce){.recipe-menu-scrim{transition:none!important}}
 </style>
+<style id="yh-route-style">
+/* YIHUI route ripple — only visible during explicit Workspace navigation. */
+.yh-route-layer{position:fixed;inset:0;z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#f6f6f4;overflow:hidden}
+.yh-route-box{box-sizing:border-box;width:100%;max-width:430px;background:#fff;border:1px solid #dddeda;border-radius:12px;padding:26px;text-align:left;color:#242424}
+.yh-route-brand{font:400 27px/1.25 "Nixie One",Georgia,serif;margin:0 0 13px}
+.yh-route-message{font:400 13px/1.5 "DM Sans",Inter,Arial,sans-serif;color:#666;overflow-wrap:anywhere}
+#yh-route-arrival{display:none;pointer-events:none}
+html.yh-route-incoming::before{content:"";position:fixed;inset:0;background:#f6f6f4;z-index:2147483644;pointer-events:none}
+html.yh-route-incoming #yh-route-arrival{display:flex}
+html.yh-route-incoming.yh-route-fade::before,html.yh-route-incoming.yh-route-fade #yh-route-arrival{opacity:0;transition:opacity .19s ease-out}
+.yh-route-outgoing{pointer-events:none}
+.yh-route-waves{position:fixed;inset:0;width:100%;height:100%;z-index:2147483646;pointer-events:none;overflow:hidden}
+.yh-route-waves circle{fill:none;stroke:#77776d;stroke-width:1.25;vector-effect:non-scaling-stroke}
+html.yh-route-leaving::after{content:"";position:fixed;inset:0;z-index:2147483647;pointer-events:auto}
+@media(prefers-reduced-motion:reduce),print{#yh-route-arrival,.yh-route-outgoing,.yh-route-waves,html.yh-route-incoming::before,html.yh-route-leaving::after{display:none!important}}
+</style>
+<script id="yh-route-script">
+/* YIHUI shared route interaction. Embedded identically in every independent app. */
+(() => {
+  'use strict';
+  const routes={
+    '/':'Opening Workspace…',
+    '/recipe/':'Connecting to shared recipes…',
+    '/pourover/':'Connecting to shared pour-over recipes…',
+    '/interview/':'Loading interviews…',
+    '/q-team-cali/':'Connecting to team calibration…',
+    '/training-program/':'Connecting to shared training data…',
+    '/rnd/':'Connecting to the shared R&D workspace…'
+  };
+  const key='yh-route-transition-v1', root=document.documentElement;
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const routePath=value=>{const p=value.replace(/\/index\.html$/i,'/');return p.endsWith('/')?p:p+'/';};
+  const path=routePath(location.pathname);
+  const duration=620, ns='http://www.w3.org/2000/svg';
+  let frame=0,watchdog=0,arrivalTimer=0,arrivalFade=0,arrivalRaf=0,arrivalRaf2=0;
+  let layer=null,waves=null,destination=null,navigating=false;
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),smooth=t=>t*t*(3-2*t);
+  function clearArrival(){
+    clearTimeout(arrivalTimer);clearTimeout(arrivalFade);
+    cancelAnimationFrame(arrivalRaf);cancelAnimationFrame(arrivalRaf2);
+    arrivalTimer=arrivalFade=arrivalRaf=arrivalRaf2=0;
+    root.classList.remove('yh-route-incoming','yh-route-fade');
+  }
+  function finishArrival(){
+    if(!root.classList.contains('yh-route-incoming'))return;
+    clearTimeout(arrivalTimer);
+    if(reduce.matches){clearArrival();return;}
+    root.classList.add('yh-route-fade');
+    clearTimeout(arrivalFade);arrivalFade=setTimeout(clearArrival,220);
+  }
+  // A same-origin, one-use marker carries the final loading surface across documents.
+  // It never stores app data and does not participate in Firebase readiness.
+  try{
+    const raw=sessionStorage.getItem(key);
+    if(raw){
+      sessionStorage.removeItem(key);
+      const marker=JSON.parse(raw);
+      if(!reduce.matches&&marker.path===path&&marker.until>Date.now()&&marker.until<=Date.now()+20000){
+        root.classList.add('yh-route-incoming');
+        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{
+          if(root.classList.contains('yh-route-incoming'))arrivalRaf=requestAnimationFrame(()=>{arrivalRaf2=requestAnimationFrame(finishArrival)});
+        },{once:true});
+        else arrivalRaf=requestAnimationFrame(()=>{arrivalRaf2=requestAnimationFrame(finishArrival)});
+        // Never obscure an app's own loading or error UI indefinitely.
+        arrivalTimer=setTimeout(finishArrival,1500);
+      }
+    }
+  }catch(e){/* storage blocked: the existing app loading screen is the fallback */}
+  function clearOutgoing(){
+    if(frame)cancelAnimationFrame(frame);clearTimeout(watchdog);
+    frame=watchdog=0;layer?.remove();waves?.remove();layer=waves=null;
+    root.classList.remove('yh-route-leaving');destination=null;navigating=false;
+  }
+  function go(animate=true){
+    if(!destination||navigating)return;
+    navigating=true;
+    if(frame)cancelAnimationFrame(frame);clearTimeout(watchdog);frame=watchdog=0;
+    const url=destination;
+    if(layer)layer.style.clipPath='none';
+    waves?.remove();waves=null;
+    if(animate&&!reduce.matches){
+      try{sessionStorage.setItem(key,JSON.stringify({path:routePath(url.pathname),until:Date.now()+15000}));}catch(e){}
+    }
+    // Release the old document if navigation is cancelled or never completes.
+    watchdog=setTimeout(()=>{if(navigating){clearOutgoing();try{sessionStorage.removeItem(key);}catch(e){}}},12000);
+    try{location.assign(url.href);}
+    catch(e){clearOutgoing();location.href=url.href;}
+  }
+  function start(anchor,url,event){
+    clearArrival();destination=url;
+    const bounds=anchor.getBoundingClientRect(),keyboard=event.detail===0;
+    const w=window.innerWidth,h=window.innerHeight;
+    const x=clamp(keyboard?bounds.x+bounds.width/2:event.clientX,0,w);
+    const y=clamp(keyboard?bounds.y+bounds.height/2:event.clientY,0,h);
+    const distance=Math.max(Math.hypot(x,y),Math.hypot(w-x,y),Math.hypot(x,h-y),Math.hypot(w-x,h-y))+45;
+    layer=document.createElement('div');layer.className='yh-route-layer yh-route-outgoing';layer.setAttribute('aria-hidden','true');
+    const box=document.createElement('div');box.className='yh-route-box';
+    const brand=document.createElement('div');brand.className='yh-route-brand';brand.textContent='YIHUI';
+    const message=document.createElement('div');message.className='yh-route-message';message.textContent=routes[routePath(url.pathname)];
+    box.append(brand,message);layer.append(box);layer.style.clipPath='circle(0px at '+x+'px '+y+'px)';
+    waves=document.createElementNS(ns,'svg');waves.setAttribute('class','yh-route-waves');waves.setAttribute('aria-hidden','true');
+    const circles=[0,1,2].map(()=>{
+      const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r','0');c.style.opacity='0';waves.append(c);return c;
+    });
+    document.body.append(layer,waves);root.classList.add('yh-route-leaving');
+    const startTime=performance.now();
+    function draw(now){
+      if(!destination||navigating)return;
+      const p=clamp((now-startTime)/duration,0,1),radius=smooth(p)*distance;
+      layer.style.clipPath='circle('+Math.max(0,radius-10).toFixed(2)+'px at '+x+'px '+y+'px)';
+      circles.forEach((c,i)=>{
+        const r=radius-i*16;
+        c.setAttribute('r',Math.max(0,r).toFixed(2));
+        c.style.opacity=String(r>0?clamp(p*12,0,1)*(1-smooth(clamp((p-.64)/.36,0,1)))*[.37,.21,.105][i]:0);
+      });
+      if(p<1)frame=requestAnimationFrame(draw);else go();
+    }
+    frame=requestAnimationFrame(draw);
+    // Do not strand a link if animation frames are throttled.
+    watchdog=setTimeout(()=>go(),duration+180);
+  }
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const a=event.target instanceof Element?event.target.closest('a[href]'):null;
+    if(!a||a.hasAttribute('download')||(a.target&&a.target!=='_self'))return;
+    let url;try{url=new URL(a.href,location.href);}catch(e){return;}
+    const to=routePath(url.pathname);
+    if(url.origin!==location.origin||!Object.prototype.hasOwnProperty.call(routes,to)||url.search||url.hash||to===path)return;
+    const card=path==='/'&&to!=='/'&&a.matches('.tool-card');
+    const logo=path!=='/'&&to==='/'&&a.matches('.brand,.brand-home,.gate-brand,.mobile-brand');
+    if(!card&&!logo)return;
+    if(destination){event.preventDefault();return;}
+    if(reduce.matches||document.hidden||!window.CSS?.supports?.('clip-path','circle(0px at 0px 0px)'))return;
+    event.preventDefault();
+    try{start(a,url,event);}catch(e){clearOutgoing();location.assign(url.href);}
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&destination&&!navigating){clearOutgoing();event.preventDefault();}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&destination&&!navigating)go();});
+  reduce.addEventListener?.('change',event=>{
+    if(event.matches){clearArrival();if(destination&&!navigating)go(false);}
+  });
+  // Back/forward cache may restore the originating DOM with the curtain still mounted.
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted){clearOutgoing();clearArrival();try{sessionStorage.removeItem(key);}catch(e){}}
+  });
+})();
+</script>
 </head>
 <body class="recipe-startup">
+<div id="yh-route-arrival" class="yh-route-layer" aria-hidden="true"><div class="yh-route-box"><div class="yh-route-brand">YIHUI</div><div class="yh-route-message">Connecting to shared recipes…</div></div></div>
+
   <div class="app">
       <aside class="sidebar recipe-navigation" id="recipeNavigation" aria-label="Recipe navigation"><div class="recipe-nav-head"><a class="brand display brand-home" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a><button type="button" class="recipe-nav-close" id="recipeMenuClose" aria-label="Close menu">×</button></div><div class="recipe-nav-label">Recipes</div>
         <nav class="recipe-section-links" aria-label="Recipe sections">
           <button type="button" class="recipe-section-link selected" id="recipeLibraryLink" aria-current="page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Recipe library</button>
           <button type="button" class="recipe-section-link" id="plannerBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4m8-4v4M4 10h16m-13 5 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Prep planner</button>
         </nav>
-        <div class="recipe-nav-footer"><button class="yh-data-link" id="recipeBackupLink" type="button"><span class="settings-icon" aria-hidden="true">⚙</span>Data &amp; Backup</button><div class="yh-version">YIHUI · Recipes · v1.5</div></div>
+        <div class="recipe-nav-footer"><button class="yh-data-link" id="recipeBackupLink" type="button"><span class="settings-icon" aria-hidden="true">⚙</span>Data &amp; Backup</button><div class="yh-version">YIHUI · Recipes · v1.6</div></div>
       </aside><div class="recipe-menu-scrim" id="recipeMenuScrim" aria-hidden="true"></div><div class="recipe-main"><header class="topbar yh-mobile-header"><div class="recipe-mobile-head"><button type="button" id="recipeMenuOpen" class="btn small yh-menu-trigger" aria-label="Open menu" aria-controls="recipeNavigation" aria-expanded="false"><svg class="yh-menu-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg><span>Menu</span></button><a class="brand display brand-home yh-mobile-brand" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a></div>
       <div class="top-actions">
         <span id="adminLabel" class="admin-label hidden">ADMIN MODE</span>

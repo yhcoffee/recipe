@@ -272,6 +272,26 @@ body.recipe-startup .app{display:block}body.recipe-startup .recipe-navigation,bo
 @media(max-width:1060px){.layout{grid-template-columns:minmax(0,1fr)}.library-list-panel{position:static;max-height:310px}.library-list-panel .recipe-list{max-height:265px}.content-grid{grid-template-columns:minmax(150px,.85fr) minmax(0,1.15fr)}}
 @media(max-width:760px){.library-toolbar{padding:12px;gap:11px}.library-toolbar .search{max-width:none;flex:1 1 100%;width:100%}.library-toolbar .filter-row{flex:1 1 100%}.library-list-panel{max-height:285px}.content-grid{grid-template-columns:1fr}.detail{padding:24px 19px 32px}.recipe-main .layout{gap:12px}}
 
+
+/* YIHUI mobile header — same dimensions, vector menu icon and brand across modules. */
+@media(max-width:760px){
+ .yh-mobile-header{display:flex;align-items:center;justify-content:flex-start;gap:12px;box-sizing:border-box;position:sticky;top:0;z-index:25;background:#f6f6f4;color:#171717;border:0;border-bottom:1px solid #dededa;height:60px;min-height:60px;padding:10px 14px}
+ .yh-mobile-header button.yh-menu-trigger{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:5px;box-sizing:border-box;width:78px;min-width:78px;height:38px;min-height:38px;max-height:38px;padding:0 9px;border:1px solid #dededa;border-radius:8px;background:#fff;color:#222;font:600 13px/1.2 Arial,sans-serif;letter-spacing:0;white-space:nowrap;box-shadow:none;text-transform:none;-webkit-appearance:none;appearance:none;-webkit-text-size-adjust:100%}
+ .yh-mobile-header .yh-menu-icon{display:block;flex:0 0 14px;width:14px;height:14px}
+ .yh-mobile-header .yh-menu-trigger:active{transform:translateY(1px)}
+ .yh-mobile-header .yh-mobile-brand{font:400 20px/1.2 "Nixie One",Georgia,serif;letter-spacing:.16em;color:#171717;text-decoration:none;margin:0;padding:0;white-space:nowrap}
+}
+@media print{.yh-mobile-header{display:none!important}}
+
+@media(max-width:760px){
+ .recipe-main .yh-mobile-header{justify-content:space-between}
+ .recipe-menu-open{overflow:hidden}
+ .recipe-navigation{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+ .recipe-menu-scrim,.recipe-menu-open .recipe-menu-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:40;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility .2s}
+ .recipe-menu-open .recipe-menu-scrim{opacity:1;visibility:visible;pointer-events:auto}
+ .recipe-nav-close{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;min-height:38px;margin-left:auto;padding:0;border:1px solid #dededa;border-radius:8px;background:#fff;color:#222;font:400 24px/1 Arial,sans-serif}
+}
+@media(prefers-reduced-motion:reduce){.recipe-menu-scrim{transition:none!important}}
 </style>
 </head>
 <body class="recipe-startup">
@@ -281,8 +301,8 @@ body.recipe-startup .app{display:block}body.recipe-startup .recipe-navigation,bo
           <button type="button" class="recipe-section-link selected" id="recipeLibraryLink" aria-current="page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Recipe library</button>
           <button type="button" class="recipe-section-link" id="plannerBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4m8-4v4M4 10h16m-13 5 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Prep planner</button>
         </nav>
-        <div class="recipe-nav-footer"><button class="yh-data-link" id="recipeBackupLink" type="button"><span class="settings-icon" aria-hidden="true">⚙</span>Data &amp; Backup</button><div class="yh-version">YIHUI · Recipes · v1.4</div></div>
-      </aside><div class="recipe-menu-scrim" id="recipeMenuScrim" aria-hidden="true"></div><div class="recipe-main"><header class="topbar"><div class="recipe-mobile-head"><button type="button" id="recipeMenuOpen" class="btn small" aria-label="Open menu" aria-controls="recipeNavigation" aria-expanded="false">☰ Menu</button><a class="brand display brand-home" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a></div>
+        <div class="recipe-nav-footer"><button class="yh-data-link" id="recipeBackupLink" type="button"><span class="settings-icon" aria-hidden="true">⚙</span>Data &amp; Backup</button><div class="yh-version">YIHUI · Recipes · v1.5</div></div>
+      </aside><div class="recipe-menu-scrim" id="recipeMenuScrim" aria-hidden="true"></div><div class="recipe-main"><header class="topbar yh-mobile-header"><div class="recipe-mobile-head"><button type="button" id="recipeMenuOpen" class="btn small yh-menu-trigger" aria-label="Open menu" aria-controls="recipeNavigation" aria-expanded="false"><svg class="yh-menu-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg><span>Menu</span></button><a class="brand display brand-home yh-mobile-brand" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a></div>
       <div class="top-actions">
         <span id="adminLabel" class="admin-label hidden">ADMIN MODE</span>
         <button type="button" class="btn" id="adminBtn">Admin</button>
@@ -1189,7 +1209,7 @@ body.recipe-startup .app{display:block}body.recipe-startup .recipe-navigation,bo
     });
 
     // Menu works in both staff and admin modes. Clicking a command closes it.
-    function closeRecipeMenu(){document.body.classList.remove('recipe-menu-open');$('recipeMenuOpen').setAttribute('aria-expanded','false')}
+    function closeRecipeMenu(){const wasOpen=document.body.classList.contains('recipe-menu-open');document.body.classList.remove('recipe-menu-open');$('recipeMenuOpen').setAttribute('aria-expanded','false');if(wasOpen&&window.matchMedia('(max-width:760px)').matches)$('recipeMenuOpen').focus({preventScroll:true})}
     $('recipeMenuOpen').addEventListener('click',()=>{document.body.classList.add('recipe-menu-open');$('recipeMenuOpen').setAttribute('aria-expanded','true');$('recipeMenuClose').focus()});
     $('recipeMenuClose').addEventListener('click',closeRecipeMenu);$('recipeMenuScrim').addEventListener('click',closeRecipeMenu);
     $('recipeLibraryLink').addEventListener('click',()=>{closeRecipeMenu();closePlanner();window.scrollTo({top:0,behavior:'auto'})});
@@ -1197,6 +1217,7 @@ body.recipe-startup .app{display:block}body.recipe-startup .recipe-navigation,bo
     $('recipeBackupClose').addEventListener('click',()=>$('recipeBackupDialog').close());
     $('recipeBackupSignIn').addEventListener('click',()=>{$('recipeBackupDialog').close();openLogin()});
     document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRecipeMenu()});
+    window.matchMedia('(min-width:761px)').addEventListener('change',e=>{if(e.matches)closeRecipeMenu()});
     function closeTools() { $('toolsMenu').classList.add('hidden'); $('toolsBtn').setAttribute('aria-expanded','false'); }
     $('toolsBtn').addEventListener('click',event=>{
       event.stopPropagation(); const open=$('toolsMenu').classList.toggle('hidden')===false;

@@ -23,7 +23,21 @@ if (!configured) {
       initializeIfEmpty: data =>runTransaction(library,current=>current===null?data:undefined,{applyLocally:false}),
     };
     onAuthStateChanged(auth,user=>send('auth',{uid:user?.uid||null}),e=>send('error',{message:e.message}));
-    onValue(library,snapshot=>send('data',{data:snapshot.val()}),error=>send('error',{message:error.message}));
+    // A freshly opened device must see a server-backed snapshot, not the embedded copy.
+    let connected=false,starting=false,subscribed=false;
+    const fail=error=>send('error',{message:error.message||String(error)});
+    onValue(ref(database,'.info/connected'),async connection=>{
+      connected=connection.val()===true;
+      if(!connected||starting||subscribed)return;
+      starting=true;
+      try{
+        const snapshot=await get(library);
+        if(!connected)return;
+        send('data',{data:snapshot.val()});
+        subscribed=true;
+        onValue(library,snapshot=>{if(connected)send('data',{data:snapshot.val()})},fail);
+      }catch(error){fail(error)}finally{starting=false}
+    },fail);
   } catch(error) {
     send('error',{message:error.message||String(error)});
   }

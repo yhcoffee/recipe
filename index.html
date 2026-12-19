@@ -206,9 +206,16 @@
     .sync-panel[data-state="error"] { color:#942a2a; }
     .sync-panel[data-state="loading"] { color:#756a44; }
     .brand-home{display:inline-block;color:inherit;text-decoration:none;cursor:pointer}.brand-home:hover{opacity:.7}.brand-home:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:2px}
+.workspace-version{font:400 11px/1.5 "DM Sans",Arial,sans-serif;color:#898984;letter-spacing:0;text-transform:none;user-select:text}
+.workspace-version.footer{border-top:1px solid var(--line);padding:14px 10px 0;margin-top:20px}
+
+body.recipe-startup .layout,body.recipe-startup .head-side{display:none!important}
+.recipe-startup-panel{max-width:430px;margin:45px auto 20px;background:white;border:1px solid #dddeda;border-radius:12px;padding:26px}
+.recipe-startup-panel h2{font-size:26px;margin:0 0 13px;font-weight:400}.recipe-startup-panel p{font-size:13px;color:#666;margin:0;line-height:1.5}
+.recipe-startup-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   </style>
 </head>
-<body style="">
+<body class="recipe-startup">
   <div class="app">
     <header class="topbar">
       <a class="brand display brand-home" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a>
@@ -242,7 +249,8 @@
         <button type="button" class="btn small primary hidden" id="newBtn">+ New recipe</button>
       </div>
     </section>
-    <div class="sync-panel" aria-live="polite"><span id="syncStatus">Starter recipes · Firebase not connected</span><button type="button" id="seedBtn" class="btn small hidden">Initialize cloud recipes</button></div>
+    <div class="sync-panel" aria-live="polite"><span id="syncStatus">Connecting to shared recipes…</span><button type="button" id="seedBtn" class="btn small hidden">Initialize cloud recipes</button></div>
+    <section id="recipeStartup" class="recipe-startup-panel" role="status" aria-live="polite"><h2 class="display">Loading recipes</h2><p id="recipeStartupMessage">Waiting for the shared recipe library.</p><div class="recipe-startup-actions"><button type="button" id="recipeRetry" class="btn small hidden" onclick="location.reload()">Retry connection</button><button type="button" id="recipeOffline" class="btn small hidden">View embedded copy (not synced)</button></div></section>
     <main class="layout">
       <aside class="sidebar">
         <input id="search" type="search" class="search" placeholder="Search recipes or ingredients" autocomplete="off" aria-label="Search recipes" value="">
@@ -252,6 +260,7 @@
         <div class="filter-row" id="filters" aria-label="Recipe categories"><button type="button" class="chip " data-cat="All">All</button><button type="button" class="chip " data-cat="Syrups">Syrups</button><button type="button" class="chip " data-cat="Mocktail Prep">Mocktail Prep</button><button type="button" class="chip " data-cat="Cold Brew">Cold Brew</button><button type="button" class="chip " data-cat="Other">Other</button><button type="button" class="chip active" data-cat="Signature Drinks">Signature Drinks</button></div>
         <div class="result-caption" id="resultCount">9 results · Drag ⠿ to reorder</div>
         <div class="recipe-list" id="recipeList"><div class="recipe-entry " data-recipe-row="f4cce300-0386-4f37-8710-a9cbe68c70d7"><button type="button" class="recipe-handle" data-recipe-drag="f4cce300-0386-4f37-8710-a9cbe68c70d7" aria-label="Reorder Cloudy. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="f4cce300-0386-4f37-8710-a9cbe68c70d7"><div class="recipe-name">Cloudy</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="73f8cb79-bca2-40ca-8d82-ba85e525e1f5"><button type="button" class="recipe-handle" data-recipe-drag="73f8cb79-bca2-40ca-8d82-ba85e525e1f5" aria-label="Reorder Bumble bee. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="73f8cb79-bca2-40ca-8d82-ba85e525e1f5"><div class="recipe-name">Bumble bee</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="3a141913-0241-4150-8743-d83ef7c9b1a8"><button type="button" class="recipe-handle" data-recipe-drag="3a141913-0241-4150-8743-d83ef7c9b1a8" aria-label="Reorder Fist Bump. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="3a141913-0241-4150-8743-d83ef7c9b1a8"><div class="recipe-name">Fist Bump</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="b46752a0-6b13-419f-b8a4-687a14fadd19"><button type="button" class="recipe-handle" data-recipe-drag="b46752a0-6b13-419f-b8a4-687a14fadd19" aria-label="Reorder Jasmine Latte. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="b46752a0-6b13-419f-b8a4-687a14fadd19"><div class="recipe-name">Jasmine Latte</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="374dea45-841a-4924-83f6-3cd9e83bd9bd"><button type="button" class="recipe-handle" data-recipe-drag="374dea45-841a-4924-83f6-3cd9e83bd9bd" aria-label="Reorder Mont Blanc. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="374dea45-841a-4924-83f6-3cd9e83bd9bd"><div class="recipe-name">Mont Blanc</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="3ffadc6a-34f6-4e1b-a101-8cdc424cb427"><button type="button" class="recipe-handle" data-recipe-drag="3ffadc6a-34f6-4e1b-a101-8cdc424cb427" aria-label="Reorder Pumpkin Spice Latte. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="3ffadc6a-34f6-4e1b-a101-8cdc424cb427"><div class="recipe-name">Pumpkin Spice Latte</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="306c0ef3-5b56-4121-b86e-f25f60240993"><button type="button" class="recipe-handle" data-recipe-drag="306c0ef3-5b56-4121-b86e-f25f60240993" aria-label="Reorder Flower Frog. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="306c0ef3-5b56-4121-b86e-f25f60240993"><div class="recipe-name">Flower Frog</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="9c157ad5-1abe-4022-93fe-9f4dccb2e538"><button type="button" class="recipe-handle" data-recipe-drag="9c157ad5-1abe-4022-93fe-9f4dccb2e538" aria-label="Reorder Pumpkin Cream Hojicha. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item active" data-recipe="9c157ad5-1abe-4022-93fe-9f4dccb2e538"><div class="recipe-name">Pumpkin Cream Hojicha</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry is-deprecated" data-recipe-row="a94a0085-55af-4ce5-b1fa-bfbe2b41b1cd"><button type="button" class="recipe-handle" data-recipe-drag="a94a0085-55af-4ce5-b1fa-bfbe2b41b1cd" aria-label="Reorder Iced Coconut Latte. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="a94a0085-55af-4ce5-b1fa-bfbe2b41b1cd"><div class="recipe-name">Iced Coconut Latte</div><div class="recipe-meta">Signature Drinks<span class="deprecated-indicator"> · Deprecated</span></div></button></div></div>
+        <div class="workspace-version footer">YIHUI · Recipes · v1.0</div>
       </aside>
       <article class="detail" id="detail" aria-live="polite">
         <div class="detail-top">
@@ -487,6 +496,15 @@
     }
     let cloudReady = false, cloudInitialized = false, pendingWrites = 0;
     let writeQueue = Promise.resolve(), remoteLast = null;
+    let startupConfirmed=false;
+    function showRecipeLibrary(){
+      startupConfirmed=true;document.body.classList.remove('recipe-startup');$('recipeStartup').classList.add('hidden');
+    }
+    function recipeStartupIssue(message,allowOffline=true){
+      if(startupConfirmed)return;
+      $('recipeStartupMessage').textContent=message;$('recipeRetry').classList.remove('hidden');$('recipeOffline').classList.toggle('hidden',!allowOffline);
+    }
+    $('recipeOffline').addEventListener('click',()=>{showRecipeLibrary();syncStatus('Embedded recipe copy · NOT synced','error');render()});
     function syncStatus(message, state='loading') {
       $('syncStatus').textContent = message;
       $('syncStatus').parentElement.dataset.state = state;
@@ -497,7 +515,8 @@
     function applyCloud(data) {
       if (!data || !Array.isArray(data.categories) || (data.recipes != null && !Array.isArray(data.recipes))) {
         syncStatus('Cloud data is incomplete — no recipes replaced', 'error');
-        return;
+        recipeStartupIssue('The cloud recipe library has an unexpected format. No recipes were replaced.');
+        return false;
       }
       recipes = (data.recipes || []).map(r => normalize(r));
       categoryNames = cleanCategories(data.categories);
@@ -507,6 +526,7 @@
       if (!categoryNames.length) categoryNames=['Prep'];
       render();
       if (!$('plannerWrap').classList.contains('hidden')) renderPlan();
+      return true;
     }
     function persist() {
       if (!isAdmin || !cloudReady || !cloudInitialized || !window.YihuiFirebase) {
@@ -544,10 +564,11 @@
       cloudInitialized = !!remoteLast;
       if (!pendingWrites) {
         if (remoteLast) {
-          applyCloud(remoteLast);
-          syncStatus('Synced · Live recipe library', 'ok');
+          if(applyCloud(remoteLast)){showRecipeLibrary();syncStatus('Synced · Live recipe library', 'ok');}
+          else{cloudInitialized=false;cloudReady=false;}
         } else {
           syncStatus('Cloud library is empty · Admin can initialize from embedded recipes', 'loading');
+          recipeStartupIssue('The cloud recipe library is empty. An administrator can initialize it, or you can explicitly open the embedded copy.');
         }
       }
       seedVisibility();
@@ -564,9 +585,11 @@
     });
     window.addEventListener('yihui-firebase-error',event=>{
       syncStatus('Firebase connection error: '+event.detail.message,'error');
+      recipeStartupIssue('Could not connect to the shared recipes. Retry the connection or open the embedded copy.');
     });
     window.addEventListener('yihui-firebase-unconfigured',()=>{
-      syncStatus('Setup required · Showing embedded starter recipes (not synced)','error');
+      syncStatus('Firebase setup required · Not synced','error');
+      recipeStartupIssue('Firebase is not configured. Open the embedded copy if needed.');
     });
     function esc(value) { return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
     function toast(message) {
@@ -1184,6 +1207,12 @@
       } finally { $('seedBtn').disabled=false; }
     });
     load();loadCategories();loadPlan();selected=recipes[0]?.id ?? null;filter=defaultFilter();render();
+    // Downloaded snapshots remain usable as an explicitly local, read-only copy.
+    if(location.protocol==='file:'){showRecipeLibrary();syncStatus('Local HTML copy · NOT synced','error')}
+    else{
+      document.body.classList.add('recipe-startup');$('recipeStartup').classList.remove('hidden');
+      setTimeout(()=>{if(!startupConfirmed)recipeStartupIssue('Still connecting to Firebase. Check your connection or retry.')},15000);
+    }
   })();
   </script>
 

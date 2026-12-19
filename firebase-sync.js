@@ -63,9 +63,18 @@ if (!configured) {
       try{
         const snapshot=await get(library);
         if(!connected)return;
-        send('data',{data:snapshot.val()});
+        const initial=snapshot.val();
+        send('data',{data:initial});
         subscribed=true;
-        onValue(library,snapshot=>{if(connected)send('data',{data:snapshot.val()})},fail);
+        // The listener immediately echoes the confirmed read. Skip only that identical echo.
+        let first=true;
+        const initialKey=JSON.stringify(initial);
+        onValue(library,snapshot=>{
+          if(!connected)return;
+          const data=snapshot.val();
+          if(first){first=false;if(JSON.stringify(data)===initialKey)return;}
+          send('data',{data});
+        },fail);
       }catch(error){fail(error)}finally{starting=false}
     },fail);
   } catch(error) {

@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://yihui-recipe-default-rtdb.firebaseio.com" crossorigin>
 <link rel="preload" as="script" href="firebase-config.js">
-<link rel="modulepreload" href="firebase-sync.js?v=1.4">
+<link rel="modulepreload" href="firebase-sync.js?v=1.5">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js" crossorigin>
@@ -136,6 +136,12 @@
     .category-grip,.recipe-handle,.draft-grip{color:#555!important;cursor:grab!important;}
     .category-grip:active,.recipe-handle:active,.draft-grip:active{cursor:grabbing!important;}
     .editor-savebar { flex-wrap:wrap; }
+    .duplicate-notice{grid-column:1/-1;border:1px solid #d8c5a4;background:#fcfaf5;border-radius:7px;padding:11px 13px;margin:0 0 16px;display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+    .duplicate-notice p{font-size:13px;line-height:1.5;color:#69522b;margin:0;flex:1 1 180px;overflow-wrap:anywhere}
+    .duplicate-notice button{flex:none;white-space:normal;text-align:center}
+    .duplicate-audit{margin-bottom:9px;width:100%;text-align:left;white-space:normal;font-size:12px}
+    .duplicate-name-label{color:#80622e;font-size:11px;font-weight:600}
+    .duplicate-notice.hidden,.duplicate-audit.hidden{display:none!important}
     #editorSaveStatus { flex:1 1 170px; font-size:12px; line-height:1.45; color:var(--muted); }
     #editorSaveStatus[data-error="true"] { color:#a82828; }
     .modal-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; border-top:1px solid var(--hair); padding:18px 0 2px; position:sticky; bottom:-26px; background:#fff; }
@@ -472,7 +478,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
           <button type="button" class="recipe-section-link selected" id="recipeLibraryLink" aria-current="page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Recipe library</button>
           <button type="button" class="recipe-section-link" id="plannerBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4m8-4v4M4 10h16m-13 5 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Prep planner</button>
         </nav>
-        <div class="recipe-nav-footer"><button class="yh-data-link" id="recipeBackupLink" type="button"><span class="settings-icon" aria-hidden="true">⚙</span>Data &amp; Backup</button><div class="yh-version">YIHUI · Recipes · v1.8</div></div>
+        <div class="recipe-nav-footer"><button class="yh-data-link" id="recipeBackupLink" type="button"><span class="settings-icon" aria-hidden="true">⚙</span>Data &amp; Backup</button><div class="yh-version">YIHUI · Recipes · v1.9</div></div>
       </aside><div class="recipe-menu-scrim" id="recipeMenuScrim" aria-hidden="true"></div><div class="recipe-main"><header class="topbar yh-mobile-header"><div class="recipe-mobile-head"><button type="button" id="recipeMenuOpen" class="btn small yh-menu-trigger" aria-label="Open menu" aria-controls="recipeNavigation" aria-expanded="false"><svg class="yh-menu-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg><span>Menu</span></button><a class="brand display brand-home yh-mobile-brand" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a></div>
       <div class="top-actions">
         <span id="adminLabel" class="admin-label hidden">ADMIN MODE</span>
@@ -505,7 +511,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     <section id="recipeStartup" class="recipe-startup-panel" role="status" aria-live="polite"><h2 class="display">Loading recipes</h2><p id="recipeStartupMessage">Waiting for the shared recipe library.</p><div class="recipe-startup-actions"><button type="button" id="recipeRetry" class="btn small hidden" onclick="location.reload()">Retry connection</button><button type="button" id="recipeOffline" class="btn small hidden">View embedded copy (not synced)</button></div></section>
     <main class="layout">
       <div class="library-toolbar" aria-label="Find recipes"><input id="search" type="search" class="search" placeholder="Search recipes" autocomplete="off" aria-label="Search recipes" value=""><div class="filter-row" id="filters" aria-label="Recipe categories"><button type="button" class="chip " data-cat="All">All</button><button type="button" class="chip " data-cat="Syrups">Syrups</button><button type="button" class="chip " data-cat="Mocktail Prep">Mocktail Prep</button><button type="button" class="chip " data-cat="Cold Brew">Cold Brew</button><button type="button" class="chip " data-cat="Other">Other</button><button type="button" class="chip active" data-cat="Signature Drinks">Signature Drinks</button></div></div>
-      <section class="library-list-panel" aria-label="Recipe list"><div class="result-caption" id="resultCount">9 results · Drag ⠿ to reorder</div>
+      <section class="library-list-panel" aria-label="Recipe list"><button id="duplicateAudit" type="button" class="btn small duplicate-audit hidden"></button><div class="result-caption" id="resultCount">9 results · Drag ⠿ to reorder</div>
         <div class="recipe-list" id="recipeList"><div class="recipe-entry " data-recipe-row="f4cce300-0386-4f37-8710-a9cbe68c70d7"><button type="button" class="recipe-handle" data-recipe-drag="f4cce300-0386-4f37-8710-a9cbe68c70d7" aria-label="Reorder Cloudy. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="f4cce300-0386-4f37-8710-a9cbe68c70d7"><div class="recipe-name">Cloudy</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="73f8cb79-bca2-40ca-8d82-ba85e525e1f5"><button type="button" class="recipe-handle" data-recipe-drag="73f8cb79-bca2-40ca-8d82-ba85e525e1f5" aria-label="Reorder Bumble bee. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="73f8cb79-bca2-40ca-8d82-ba85e525e1f5"><div class="recipe-name">Bumble bee</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="3a141913-0241-4150-8743-d83ef7c9b1a8"><button type="button" class="recipe-handle" data-recipe-drag="3a141913-0241-4150-8743-d83ef7c9b1a8" aria-label="Reorder Fist Bump. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="3a141913-0241-4150-8743-d83ef7c9b1a8"><div class="recipe-name">Fist Bump</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="b46752a0-6b13-419f-b8a4-687a14fadd19"><button type="button" class="recipe-handle" data-recipe-drag="b46752a0-6b13-419f-b8a4-687a14fadd19" aria-label="Reorder Jasmine Latte. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="b46752a0-6b13-419f-b8a4-687a14fadd19"><div class="recipe-name">Jasmine Latte</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="374dea45-841a-4924-83f6-3cd9e83bd9bd"><button type="button" class="recipe-handle" data-recipe-drag="374dea45-841a-4924-83f6-3cd9e83bd9bd" aria-label="Reorder Mont Blanc. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="374dea45-841a-4924-83f6-3cd9e83bd9bd"><div class="recipe-name">Mont Blanc</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="3ffadc6a-34f6-4e1b-a101-8cdc424cb427"><button type="button" class="recipe-handle" data-recipe-drag="3ffadc6a-34f6-4e1b-a101-8cdc424cb427" aria-label="Reorder Pumpkin Spice Latte. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="3ffadc6a-34f6-4e1b-a101-8cdc424cb427"><div class="recipe-name">Pumpkin Spice Latte</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="306c0ef3-5b56-4121-b86e-f25f60240993"><button type="button" class="recipe-handle" data-recipe-drag="306c0ef3-5b56-4121-b86e-f25f60240993" aria-label="Reorder Flower Frog. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="306c0ef3-5b56-4121-b86e-f25f60240993"><div class="recipe-name">Flower Frog</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry " data-recipe-row="9c157ad5-1abe-4022-93fe-9f4dccb2e538"><button type="button" class="recipe-handle" data-recipe-drag="9c157ad5-1abe-4022-93fe-9f4dccb2e538" aria-label="Reorder Pumpkin Cream Hojicha. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item active" data-recipe="9c157ad5-1abe-4022-93fe-9f4dccb2e538"><div class="recipe-name">Pumpkin Cream Hojicha</div><div class="recipe-meta">Signature Drinks</div></button></div><div class="recipe-entry is-deprecated" data-recipe-row="a94a0085-55af-4ce5-b1fa-bfbe2b41b1cd"><button type="button" class="recipe-handle" data-recipe-drag="a94a0085-55af-4ce5-b1fa-bfbe2b41b1cd" aria-label="Reorder Iced Coconut Latte. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button><button type="button" class="recipe-item " data-recipe="a94a0085-55af-4ce5-b1fa-bfbe2b41b1cd"><div class="recipe-name">Iced Coconut Latte</div><div class="recipe-meta">Signature Drinks<span class="deprecated-indicator"> · Deprecated</span></div></button></div></div></section>
 
       <article class="detail" id="detail" aria-live="polite">
@@ -572,6 +578,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
         <div class="form-grid">
           <div class="field"><label for="recipeName">Recipe name *</label><input id="recipeName" maxlength="110" required="" placeholder="Recipe name" value=""></div>
           <div class="field"><label for="recipeCategory">Category *</label><select id="recipeCategory" required=""><option value="Syrups">Syrups</option><option value="Mocktail Prep">Mocktail Prep</option><option value="Cold Brew">Cold Brew</option><option value="Other">Other</option><option value="Signature Drinks">Signature Drinks</option></select></div>
+          <div id="duplicateNotice" class="duplicate-notice hidden" role="status" aria-live="polite"><p id="duplicateMessage"></p><button type="button" class="btn small hidden" id="replaceDuplicate">Replace existing recipe</button></div>
           <div class="field"><label for="recipeTime">Total prep (minutes)</label><input id="recipeTime" type="number" min="1" max="10080" step="1" placeholder="15" value=""><span class="field-hint">Elapsed time, including steeping or chilling.</span></div>
           <div class="field"><label for="recipeHandsOn">Hands-on time (minutes)</label><input id="recipeHandsOn" type="number" min="0" max="10080" step="1" placeholder="Optional" value=""><span class="field-hint">Leave blank if the full prep needs attention.</span></div>
           <div class="field full"><label for="recipeDescription">Description</label><textarea id="recipeDescription" rows="2" maxlength="450"></textarea></div>
@@ -708,7 +715,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     const $ = id => document.getElementById(id);
     const makeId = () => (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : 'recipe-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     const DEFAULT_CATEGORIES = ['Prep', 'Signature', 'Mocktail'];
-    let recipes = [], categoryNames = [], selected = null, filter = 'Prep', query = ''; 
+    let recipes = [], categoryNames = [], selected = null, filter = 'Prep', query = '', duplicatesOnly = false; 
     let isAdmin = false, editing = null, pendingDelete = null, ingredientDraft = [], stepDraft = [];
     let editorState = null, editorSaveTimer = null;
     let editingCategoryIndex = null, pendingCategoryDelete = null;
@@ -832,6 +839,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     window.addEventListener('yihui-firebase-auth',event=>{
       const uid = event.detail.uid;
       isAdmin = !!(uid && uid === window.YIHUI_FIREBASE_CONFIG?.adminUid);
+      if (!isAdmin) duplicatesOnly=false;
       if (!isAdmin && editorState) finishEditor();
       if (!isAdmin && !$('rndImportWrap').classList.contains('hidden')) closeRndImport();
       if(startupConfirmed)render();else updateAdminUI();
@@ -1011,9 +1019,25 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       // Existing recipes without this field assume all prep time is active, as in the planner.
       return durationMinutes(recipe);
     }
+    // Name identity is global across categories, including deprecated recipes.
+    function recipeNameKey(name){return String(name??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();}
+    function duplicateGroups(rows=recipes){
+      const groups=new Map();
+      for(const r of rows){const key=recipeNameKey(r.name);if(!key)continue;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+      return [...groups.values()].filter(group=>group.length>1);
+    }
+    function duplicateIds(){return new Set(duplicateGroups().flat().map(r=>r.id));}
+    function availableCopyName(name){
+      for(let n=1;n<=recipes.length+1;n++){
+        const suffix=n===1?' (Copy)':' (Copy '+n+')';
+        const candidate=name.slice(0,110-suffix.length).trimEnd()+suffix;
+        if(!recipes.some(r=>recipeNameKey(r.name)===recipeNameKey(candidate)))return candidate;
+      }
+    }
     function matching() {
       const q = query.trim().toLowerCase();
-      const matches = recipes.filter(r => (filter === 'All' || r.category === filter) && (!q || [r.name,r.category,r.description,r.notes,...r.ingredients.map(i=>i.name),...r.steps].join(' ').toLowerCase().includes(q)));
+      const duplicateSet=duplicatesOnly&&isAdmin?duplicateIds():null;
+      const matches = recipes.filter(r => (!duplicateSet||duplicateSet.has(r.id)) && (filter === 'All' || r.category === filter) && (!q || [r.name,r.category,r.description,r.notes,...r.ingredients.map(i=>i.name),...r.steps].join(' ').toLowerCase().includes(q)));
       // Stable partition: retain manual order within active and deprecated sections.
       return matches.filter(r => !r.deprecated).concat(matches.filter(r => r.deprecated));
     }
@@ -1031,17 +1055,22 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     }
     function render() {
       updateAdminUI();
+      const duplicateSet=isAdmin?duplicateIds():new Set();
+      if(!duplicateSet.size)duplicatesOnly=false;
+      $('duplicateAudit').classList.toggle('hidden',!isAdmin||!duplicateSet.size);
+      $('duplicateAudit').textContent=duplicatesOnly?'Show all recipes':'Review duplicate names ('+duplicateSet.size+' recipes)';
+      $('duplicateAudit').setAttribute('aria-pressed',String(duplicatesOnly));
       const all = ['All', ...categories()];
       if (!all.includes(filter)) filter = defaultFilter();
       $('filters').innerHTML = all.map(c => `<button type="button" class="chip ${filter === c ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
       const editorCategory = $('recipeCategory').value;
       $('recipeCategory').innerHTML = categories().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      if (editorState) $('recipeCategory').value = editorCategory;
+      if (editorState) {$('recipeCategory').value = editorCategory;updateDuplicateNotice();}
       const list = matching();
       if (!list.some(r => r.id === selected)) selected = list[0]?.id ?? null;
       $('totalCount').textContent = recipes.filter(r=>!r.deprecated).length + ' active recipe' + (recipes.length === 1 ? '' : 's');
-      $('resultCount').textContent = list.length + ' result' + (list.length === 1 ? '' : 's') + (isAdmin && !query.trim() ? ' · Drag ⠿ to reorder' : '');
-      $('recipeList').innerHTML = list.length ? list.map(r => `<div class="recipe-entry ${r.deprecated ? 'is-deprecated' : ''}" data-recipe-row="${esc(r.id)}">${isAdmin && !query.trim() ? `<button type="button" class="recipe-handle" data-recipe-drag="${esc(r.id)}" aria-label="Reorder ${esc(r.name)}. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button>` : ''}<button type="button" class="recipe-item ${selected === r.id ? 'active' : ''}" data-recipe="${esc(r.id)}"><div class="recipe-name">${esc(r.name)}</div><div class="recipe-meta">${esc(r.category)}${r.deprecated ? '<span class="deprecated-indicator"> · Deprecated</span>' : ''}${durationMinutes(r) !== null ? '<span class="dot">·</span>' + esc(timeString(durationMinutes(r))) + ' prep' : ''}${handsOnDuration(r) !== null ? '<span class="dot">·</span>' + esc(timeString(handsOnDuration(r))) + ' hands-on' : ''}</div></button></div>`).join('') : '<div class="mini-empty">No matching recipes.</div>';
+      $('resultCount').textContent = list.length + ' result' + (list.length === 1 ? '' : 's') + (isAdmin && !duplicatesOnly && !query.trim() ? ' · Drag ⠿ to reorder' : '');
+      $('recipeList').innerHTML = list.length ? list.map(r => `<div class="recipe-entry ${r.deprecated ? 'is-deprecated' : ''}" data-recipe-row="${esc(r.id)}">${isAdmin && !duplicatesOnly && !query.trim() ? `<button type="button" class="recipe-handle" data-recipe-drag="${esc(r.id)}" aria-label="Reorder ${esc(r.name)}. Drag or use up and down arrow keys" title="Drag to reorder · ↑ ↓ on keyboard">⠿</button>` : ''}<button type="button" class="recipe-item ${selected === r.id ? 'active' : ''}" data-recipe="${esc(r.id)}"><div class="recipe-name">${esc(r.name)}</div><div class="recipe-meta">${esc(r.category)}${duplicateSet.has(r.id)?'<span class="duplicate-name-label"> · Duplicate name</span>':''}${r.deprecated ? '<span class="deprecated-indicator"> · Deprecated</span>' : ''}${durationMinutes(r) !== null ? '<span class="dot">·</span>' + esc(timeString(durationMinutes(r))) + ' prep' : ''}${handsOnDuration(r) !== null ? '<span class="dot">·</span>' + esc(timeString(handsOnDuration(r))) + ' hands-on' : ''}</div></button></div>`).join('') : '<div class="mini-empty">No matching recipes.</div>';
       const r = list.find(x => x.id === selected);
       $('detail').innerHTML = r ? `
         <div class="detail-top">
@@ -1070,12 +1099,14 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     }
     function closeLogin() { $('loginWrap').classList.add('hidden'); document.body.style.overflow = ''; $('adminPassword').value = ''; }
     function lockAdmin() {
-      isAdmin = false;
+      isAdmin = false;duplicatesOnly=false;
       closeTools();
       closeCategoryDelete(); closeCategories(); closeRndImport(); finishEditor(); closeConfirm(); closeLogin();$('recipeBackupDialog').close();
       window.YihuiFirebase?.signOut().catch(e=>console.error(e));
       render(); toast('Admin signed out');
     }
+    window.addEventListener('pagehide',event=>{if(event.persisted&&isAdmin)lockAdmin();});
+    window.addEventListener('pageshow',event=>{if(event.persisted&&isAdmin)lockAdmin();});
     function openEditor(recipe, duplicate = false, imported = null) {
       if (!isAdmin || editorState) return;
       if (!cloudReady || !cloudInitialized || pendingWrites) {
@@ -1084,7 +1115,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       editing = recipe && !duplicate ? recipe.id : makeId();
       const obj = imported || recipe || {name:'',category:categoryNames.includes(filter) ? filter : defaultFilter(),time:'',description:'',ingredients:[{amount:'',name:''}],steps:[''],notes:''};
       $('editorTitle').textContent = imported ? 'Review imported recipe' : duplicate ? 'Duplicate recipe' : recipe ? 'Edit recipe' : 'New recipe';
-      $('recipeName').value = duplicate ? obj.name.slice(0,103) + ' (Copy)' : obj.name;
+      $('recipeName').value = duplicate ? availableCopyName(obj.name) : obj.name;
       $('recipeCategory').innerHTML = categories().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       $('recipeCategory').value = categoryNames.includes(obj.category) ? obj.category : defaultFilter();
       $('recipeTime').value = durationMinutes(obj) ?? ''; $('recipeHandsOn').value = obj.handsOnMinutes === null || obj.handsOnMinutes === undefined ? '' : obj.handsOnMinutes;
@@ -1092,14 +1123,14 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       ingredientDraft = obj.ingredients.map(i => ({...i})); stepDraft = [...obj.steps];
       const expected = recipe && !duplicate ? (remoteLast?.recipes || []).find(r=>r.id===recipe.id) : null;
       if (recipe && !duplicate && !expected) { editing=null; toast('This recipe changed on another device. Reopen it from the library.'); return; }
-      editorState = {reviewImport:!!imported, expected, deprecated:recipe && !duplicate && recipe.deprecated === true, saved:null, saving:false, closing:false, blocked:false, failed:false};
+      editorState = {reviewDraft:!expected, expected, deprecated:recipe && !duplicate && recipe.deprecated === true, saved:null, saving:false, closing:false, blocked:false, failed:false};
       const initial = editorSnapshot();
-      editorState.saved = duplicate || imported ? null : initial.signature;
+      editorState.saved = expected ? initial.signature : null;
       editorState.initialValidation = initial.validation;
       renderDraft(); $('editorWrap').classList.remove('hidden'); document.body.style.overflow = 'hidden';
-      $('saveRecipe').textContent=imported?'Save recipe':'Done';
-      editorStatus(imported?'Review and select a category, then save to the shared library.':recipe && !duplicate ? 'Changes save automatically.' : 'Complete the required fields to save.');
-      if (duplicate) scheduleEditorSave();
+      $('saveRecipe').textContent=expected?'Done':'Save recipe';
+      updateDuplicateNotice(initial);
+      editorStatus(expected?'Changes save automatically.':imported?'Review the formulation, then save to the shared library.':'Complete the required fields, then save to the shared library.');
       setTimeout(() => $('recipeName').focus(), 30);
     }
     function editorSnapshot() {
@@ -1117,6 +1148,48 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       // Include invalid number input state so it cannot be mistaken for a saved blank.
       return {recipe,validation,signature:JSON.stringify([recipe,time.validity.badInput,hands.validity.badInput])};
     }
+    function conflictingRecipes(draft, state=editorState){
+      const key=recipeNameKey(draft.recipe.name);
+      // Legacy duplicates may be edited or renamed to unique names; never create a new collision.
+      if(!key||state?.expected&&recipeNameKey(state.expected.name)===key)return [];
+      return recipes.filter(r=>r.id!==draft.recipe.id&&recipeNameKey(r.name)===key);
+    }
+    function updateDuplicateNotice(draft=editorState?editorSnapshot():null){
+      const state=editorState,matches=draft?conflictingRecipes(draft,state):[];
+      const notice=$('duplicateNotice'),button=$('replaceDuplicate');
+      notice.classList.toggle('hidden',!matches.length);
+      button.classList.toggle('hidden',!(state?.reviewDraft&&!state.expected&&matches.length===1&&!state.saving&&!state.blocked));
+      if(!matches.length){$('duplicateMessage').textContent='';return matches;}
+      const r=matches[0];
+      $('duplicateMessage').textContent=matches.length>1
+        ? 'This name matches '+matches.length+' existing recipes. Choose another name, or review the duplicates in the library before replacing one.'
+        : '“'+r.name+'” already exists in '+r.category+(r.deprecated?' (deprecated)':'')+'. '+(state?.reviewDraft&&!state.expected?'Use a unique name or explicitly replace the existing recipe.':'Choose a different name; existing recipes cannot be merged by renaming.');
+      return matches;
+    }
+    function replaceDuplicateRecipe(){
+      const state=editorState;
+      if(!isAdmin||!state?.reviewDraft||state.expected||state.saving||state.blocked)return;
+      const draft=editorSnapshot(),matches=updateDuplicateNotice(draft);
+      if(draft.validation){editorStatus(draft.validation,{error:true});return;}
+      if(matches.length!==1)return;
+      const match=matches[0],target=(remoteLast?.recipes||[]).find(r=>r.id===match.id);
+      if(!target||recipeNameKey(target.name)!==recipeNameKey(draft.recipe.name)){
+        editorStatus('The existing recipe changed. Wait for the library to sync and try again.',{error:true});return;
+      }
+      if(!confirm('Replace “'+match.name+'” ('+match.category+') with this draft? Its existing ingredients, method and notes will be replaced for everyone.'+(match.deprecated?' It will remain deprecated.':'')))return;
+      // Retain the existing ID and its active/deprecated state. The transaction compares the exact cloud record.
+      editing=target.id;state.expected=target;state.deprecated=target.deprecated===true;state.reviewDraft=false;state.replacing=true;state.saved=null;
+      updateDuplicateNotice();state.closing=true;void flushEditorSave();
+    }
+    function submitEditor(){
+      const state=editorState;if(!isAdmin||!state||state.saving||state.blocked)return;
+      const draft=editorSnapshot();
+      if(draft.signature===state.saved){state.closing=true;void flushEditorSave();return;}
+      if(draft.validation){editorStatus(draft.validation,{error:true,discard:!state.reviewDraft});return;}
+      if(updateDuplicateNotice(draft).length){editorStatus('A recipe with this name already exists. Rename or resolve the duplicate first.',{error:true,discard:!state.reviewDraft});return;}
+      if(state.reviewDraft)state.reviewDraft=false;
+      state.closing=true;void flushEditorSave();
+    }
     function editorStatus(message,{error=false,retry=false,discard=false}={}) {
       $('editorSaveStatus').textContent=message;
       $('editorSaveStatus').dataset.error=String(error);
@@ -1125,12 +1198,12 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     }
     function finishEditor() {
       clearTimeout(editorSaveTimer); editorSaveTimer=null;
-      editorState=null; editing=null; $('editorWrap').classList.add('hidden');
+      editorState=null; editing=null; $('duplicateNotice').classList.add('hidden');$('editorWrap').classList.add('hidden');
       document.body.style.overflow = ''; $('saveRecipe').disabled=false; $('saveRecipe').textContent='Done';
     }
     function closeEditor() {
       if (!editorState) return;
-      if(editorState.reviewImport){if(confirm('Discard this imported draft? It has not been saved.'))finishEditor();return;}
+      if(editorState.reviewDraft){if(confirm('Discard this unsaved recipe draft?'))finishEditor();return;}
       editorState.closing=true;
       void flushEditorSave();
     }
@@ -1138,9 +1211,10 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       const state=editorState;
       if (!state || !isAdmin) return;
       clearTimeout(editorSaveTimer);
-      const draft=editorSnapshot();
+      const draft=editorSnapshot(),collisions=updateDuplicateNotice(draft);
       if (state.blocked) return;
-      if(state.reviewImport){editorStatus(draft.validation||'Review the imported recipe, then select Save recipe.',{error:!!draft.validation});return;}
+      if(collisions.length){editorStatus('A recipe with this name already exists.',{error:true,discard:!state.reviewDraft});return;}
+      if(state.reviewDraft){editorStatus(draft.validation||'Select Save recipe to publish this draft.',{error:!!draft.validation});return;}
       state.failed=false;
       if (!state.saving) {
         if (draft.signature===state.saved) editorStatus(state.expected?'Changes saved.':'Complete the required fields to save.');
@@ -1152,7 +1226,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     async function flushEditorSave() {
       clearTimeout(editorSaveTimer); editorSaveTimer=null;
       const state=editorState;
-      if (!state || !isAdmin || state.saving || state.reviewImport) return;
+      if (!state || !isAdmin || state.saving || state.reviewDraft) return;
       if (state.blocked) {state.closing=false;return;}
       while (editorState===state && isAdmin) {
         const draft=editorSnapshot();
@@ -1161,9 +1235,10 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
           if (state.closing) finishEditor();
           return;
         }
-        if (draft.validation) {
-          state.closing=false;
-          editorStatus(draft.validation,{error:true,discard:true});
+        const collisions=updateDuplicateNotice(draft);
+        if (draft.validation||collisions.length) {
+          state.closing=false; if(!state.expected)state.reviewDraft=true;updateDuplicateNotice(draft);
+          editorStatus(draft.validation||'A recipe with this name already exists.',{error:true,discard:!!state.expected});
           return;
         }
         state.saving=true; state.failed=false; pendingWrites++;
@@ -1174,25 +1249,33 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
           await writeQueue;
           if (editorState!==state || !isAdmin) return;
           if (!window.YihuiFirebase?.saveRecipe) throw Error('Refresh the app to enable autosave.');
-          const confirmed=await window.YihuiFirebase.saveRecipe(draft.recipe,state.expected);
+          const confirmed=await window.YihuiFirebase.saveRecipe(draft.recipe,state.expected,{replace:!!state.replacing});
           const saved=(confirmed?.recipes||[]).find(r=>r.id===draft.recipe.id);
           if (!saved) throw Error('Save could not be confirmed.');
-          state.expected=saved; state.saved=draft.signature;
+          state.expected=saved; state.saved=draft.signature;state.replacing=false;
           remoteLast=confirmed; cloudInitialized=true;
           if (editorState===state && isAdmin) {
-            selected=draft.recipe.id; filter=draft.recipe.category; query='';$('search').value='';
+            selected=draft.recipe.id; duplicatesOnly=false;filter=draft.recipe.category; query='';$('search').value='';
           }
           applyCloud(confirmed);
         } catch (error) {
           if (editorState===state) {
             state.failed=true;state.blocked=error.code==='recipe/conflict';state.closing=false;
+            if(error.code==='recipe/duplicate'){
+              state.reviewDraft=!state.expected;
+              if(state.replacing)state.blocked=true;
+              if(error.data&&Array.isArray(error.data.categories)){remoteLast=error.data;applyCloud(error.data);}
+              updateDuplicateNotice();
+              editorStatus('A recipe with this name was saved elsewhere. Rename or resolve the duplicate before saving.',{error:true,discard:!!state.expected});
+              return;
+            }
             const message=state.blocked?'This recipe or its category changed on another device. Discard unsaved changes and reopen the latest recipe.':'Changes not saved. Check your connection and retry.';
             editorStatus(message,{error:true,retry:!state.blocked,discard:true});
           }
           return;
         } finally {
           pendingWrites=Math.max(0,pendingWrites-1);state.saving=false;
-          if(editorState===state) $('saveRecipe').disabled=false;
+          if(editorState===state) {$('saveRecipe').disabled=false;updateDuplicateNotice();}
         }
       }
     }
@@ -1229,7 +1312,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       // The HTML source has static hidden modal styles; restore static state.
       snapshot.querySelectorAll('.modal-wrap').forEach(node=>node.classList.add('hidden'));
       snapshot.querySelector('#manageActions').classList.add('hidden');snapshot.querySelector('#recipeBackupDialog').removeAttribute('open');snapshot.body.classList.remove('recipe-menu-open');
-      snapshot.querySelector('#newBtn').classList.add('hidden');snapshot.querySelector('#rndImportBtn').classList.add('hidden');
+      snapshot.querySelector('#duplicateAudit').classList.add('hidden');snapshot.querySelector('#newBtn').classList.add('hidden');snapshot.querySelector('#rndImportBtn').classList.add('hidden');
       snapshot.querySelector('#toolsMenu').classList.add('hidden');
       snapshot.querySelector('#toolsBtn').setAttribute('aria-expanded','false');
       snapshot.querySelector('#adminLabel').classList.add('hidden');
@@ -1437,12 +1520,13 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     $('adminEmail').addEventListener('input',()=>{$('loginError').textContent='';});
     ['closeLogin','cancelLogin'].forEach(id=>$(id).addEventListener('click',closeLogin));
     $('loginWrap').addEventListener('click',event=>{if(event.target===$('loginWrap'))closeLogin();});
+    $('duplicateAudit').addEventListener('click',()=>{if(!isAdmin)return;duplicatesOnly=!duplicatesOnly;filter='All';query='';$('search').value='';render();});
     $('search').addEventListener('input',event=>{query=event.target.value;render();});
-    $('filters').addEventListener('click',event=>{const b=event.target.closest('[data-cat]');if(!b)return;filter=b.dataset.cat;render();});
+    $('filters').addEventListener('click',event=>{const b=event.target.closest('[data-cat]');if(!b)return;duplicatesOnly=false;filter=b.dataset.cat;render();});
     // Reorder the visible category's positions in the canonical recipe array.
     // This preserves the position of recipes in other categories.
     function moveRecipe(fromId,toId) {
-      if (!isAdmin || query.trim() || fromId===toId) return;
+      if (!isAdmin || duplicatesOnly || query.trim() || fromId===toId) return;
       const visible=matching(), from=visible.findIndex(r=>r.id===fromId), to=visible.findIndex(r=>r.id===toId);
       if(from<0 || to<0) return;
       // Keep active and deprecated lists separate while reordering.
@@ -1459,10 +1543,10 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     sortable($('recipeList'),'[data-recipe-drag]','.recipe-entry',(from,to,row)=>{
       const list=matching(),source=list[from],target=list[to];
       if(source&&target&&source.deprecated===target.deprecated)moveRecipe(source.id,target.id);
-    },()=>isAdmin&&!query.trim());
+    },()=>isAdmin&&!duplicatesOnly&&!query.trim());
     $('recipeList').addEventListener('keydown',event=>{
       const handle=event.target.closest('[data-recipe-drag]');
-      if(!handle || !isAdmin || !['ArrowUp','ArrowDown'].includes(event.key))return;
+      if(!handle || !isAdmin || duplicatesOnly || !['ArrowUp','ArrowDown'].includes(event.key))return;
       event.preventDefault();
       const list=matching(), from=list.findIndex(r=>r.id===handle.dataset.recipeDrag), to=from+(event.key==='ArrowUp'?-1:1);
       if(to>=0 && to<list.length && list[from].deprecated===list[to].deprecated)moveRecipe(list[from].id,list[to].id);
@@ -1586,14 +1670,8 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     $('stepEditor').addEventListener('input',event=>{if(!isAdmin)return;if(event.target.matches('[data-step]')){stepDraft[Number(event.target.dataset.step)]=event.target.value;scheduleEditorSave();}});
     $('ingredientEditor').addEventListener('click',event=>{if(!isAdmin)return;const button=event.target.closest('[data-remove-ing]');if(!button)return;ingredientDraft.splice(Number(button.dataset.removeIng),1);renderDraft();scheduleEditorSave();});
     $('stepEditor').addEventListener('click',event=>{if(!isAdmin)return;const button=event.target.closest('[data-remove-step]');if(!button)return;stepDraft.splice(Number(button.dataset.removeStep),1);renderDraft();scheduleEditorSave();});
-    $('recipeForm').addEventListener('submit',event=>{
-      event.preventDefault();
-      if(editorState?.reviewImport){
-        const draft=editorSnapshot();if(draft.validation){editorStatus(draft.validation,{error:true});return;}
-        editorState.reviewImport=false;
-      }
-      closeEditor();
-    });
+    $('replaceDuplicate').addEventListener('click',replaceDuplicateRecipe);
+    $('recipeForm').addEventListener('submit',event=>{event.preventDefault();submitEditor();});
     ['closeConfirm','cancelDelete'].forEach(id=>$(id).addEventListener('click',closeConfirm));
     $('confirmWrap').addEventListener('click',event=>{if(event.target===$('confirmWrap'))closeConfirm();});
     $('confirmDelete').addEventListener('click',()=>{
@@ -1624,6 +1702,8 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
         }
         if (!importedCategories.length) importedCategories.push('Prep');
         incoming.forEach(r=>{if(ids.has(r.id))r.id=makeId();ids.add(r.id);});
+        const duplicates=duplicateGroups(incoming);
+        if(duplicates.length&&!window.confirm('This backup includes duplicate recipe names: '+duplicates.map(g=>g[0].name+' ('+g.length+')').slice(0,10).join(', ')+(duplicates.length>10?' and more':'')+'. Restore these duplicates intentionally?'))return;
         if(!window.confirm('Import '+incoming.length+' recipes? This replaces all '+recipes.length+' recipes in the shared Firebase library for EVERYONE. Back up first.'))return;
         const previous=recipes, previousCategories=categoryNames; recipes=incoming; categoryNames=importedCategories;
         if(!persist()){recipes=previous;categoryNames=previousCategories;return;}
@@ -1666,5 +1746,5 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
   </script>
 
 
-  <script type="module" src="firebase-sync.js?v=1.4"></script>
+  <script type="module" src="firebase-sync.js?v=1.5"></script>
 </body></html>

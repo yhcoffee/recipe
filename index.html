@@ -295,6 +295,13 @@ body.recipe-startup .app{display:block}body.recipe-startup .recipe-navigation,bo
  .recipe-nav-close{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;min-height:38px;margin-left:auto;padding:0;border:1px solid #dededa;border-radius:8px;background:#fff;color:#222;font:400 24px/1 Arial,sans-serif}
 }
 @media(prefers-reduced-motion:reduce){.recipe-menu-scrim{transition:none!important}}
+
+    .rnd-import-fields{display:flex;align-items:stretch;gap:8px;margin:18px 0 8px}
+    .rnd-import-fields input{flex:1;min-width:0;letter-spacing:.16em;font-size:20px;font-variant-numeric:tabular-nums;border:1px solid #d6d6d6;border-radius:5px;padding:9px 12px}
+    .rnd-import-fields button{flex:none}
+    .rnd-import-status{min-height:20px;overflow-wrap:anywhere;color:var(--muted);font-size:12px;margin:8px 0 0}
+    .rnd-import-status[data-error="true"]{color:#a82828}
+    @media(max-width:450px){.rnd-import-fields input{font-size:20px}.rnd-import-fields button{min-height:44px}}
 </style>
 <style id="yh-native-route-style">
 /* Native document transition: navigation is never held for the effect. */
@@ -465,7 +472,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
           <button type="button" class="recipe-section-link selected" id="recipeLibraryLink" aria-current="page"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Recipe library</button>
           <button type="button" class="recipe-section-link" id="plannerBtn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4m8-4v4M4 10h16m-13 5 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Prep planner</button>
         </nav>
-        <div class="recipe-nav-footer"><button class="yh-data-link" id="recipeBackupLink" type="button"><span class="settings-icon" aria-hidden="true">⚙</span>Data &amp; Backup</button><div class="yh-version">YIHUI · Recipes · v1.7</div></div>
+        <div class="recipe-nav-footer"><button class="yh-data-link" id="recipeBackupLink" type="button"><span class="settings-icon" aria-hidden="true">⚙</span>Data &amp; Backup</button><div class="yh-version">YIHUI · Recipes · v1.8</div></div>
       </aside><div class="recipe-menu-scrim" id="recipeMenuScrim" aria-hidden="true"></div><div class="recipe-main"><header class="topbar yh-mobile-header"><div class="recipe-mobile-head"><button type="button" id="recipeMenuOpen" class="btn small yh-menu-trigger" aria-label="Open menu" aria-controls="recipeNavigation" aria-expanded="false"><svg class="yh-menu-icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg><span>Menu</span></button><a class="brand display brand-home yh-mobile-brand" href="https://yhcoffee.github.io/" aria-label="YIHUI home">YIHUI</a></div>
       <div class="top-actions">
         <span id="adminLabel" class="admin-label hidden">ADMIN MODE</span>
@@ -490,6 +497,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
             </div>
           </div>
         </div>
+        <button type="button" class="btn small hidden" id="rndImportBtn">Import from R&amp;D</button>
         <button type="button" class="btn small primary hidden" id="newBtn">+ New recipe</button>
       </div>
     </section>
@@ -543,6 +551,14 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
           <button type="submit" class="btn primary">Unlock</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <div id="rndImportWrap" class="modal-wrap hidden" role="dialog" aria-modal="true" aria-labelledby="rndImportTitle">
+    <div class="modal narrow">
+      <div class="modal-head"><h2 class="display" id="rndImportTitle">Import from R&amp;D</h2><button type="button" class="btn icon" id="closeRndImport" aria-label="Close">×</button></div>
+      <p class="help">Enter the four-digit UID from the formulation tab. Review the ingredients, method and category before saving a new shared recipe.</p>
+      <form id="rndImportForm" novalidate><label for="rndImportCode">Formulation UID</label><div class="rnd-import-fields"><input id="rndImportCode" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" pattern="[0-9]{4}" required><button id="loadRndImport" class="btn primary" type="submit">Import</button></div><p id="rndImportStatus" class="rnd-import-status" role="status" aria-live="polite"></p></form>
     </div>
   </div>
 
@@ -682,6 +698,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
 
   <script type="application/json" id="embeddedRecipeData">{"categories":["Syrups","Mocktail Prep","Cold Brew","Other","Signature Drinks"],"recipes":[{"id":"53d4c167-698c-4114-915d-1b26054997d8","name":"Simple Syrup","category":"Syrups","time":"25 min","prepMinutes":25,"handsOnMinutes":15,"description":"Each batch makes 3 bottles of simple syrup","ingredients":[{"amount":"1125 g","name":"Sugar"},{"amount":"1125 g","name":"Water"},{"amount":"30g","name":"Lime juice"}],"steps":["Grab a cooking pot.","Put 1125g water in the pot.","Put 1125g sugar in the pot.","Heat up mixture using the induction stove.","Stir gently while heating up to prevent caramelization. Stir until all solids are dissolved.","Add Lime juice to the syrup and stir to mix well.","Bottle the syrup and wait to chill before refrigeration."],"notes":"","deprecated":false},{"id":"dc47441b-7607-4d61-8cf3-78d46b7c6f5f","name":"Honey Syrup","category":"Syrups","time":"10 min","prepMinutes":10,"handsOnMinutes":null,"description":"Each batch makes 1 bottle of honey syrup","ingredients":[{"amount":"400 g ","name":"Honey"},{"amount":"400g ","name":"Hot water"}],"steps":["Grab a Pyrex.","Put 400g Honey in the Pyrex.","Add 400g Hot water into the Pyrex.","Stir until consistent throughout the whole mixture.","Bottle the honey syrup."],"notes":"","deprecated":false},{"id":"3cdfe3e1-8c68-4570-9748-5b9d40fbc710","name":"Black Sesame Syrup","category":"Syrups","time":"15 min","prepMinutes":15,"handsOnMinutes":null,"description":"Each batch makes 1 squeeze bottle.","ingredients":[{"amount":"60 g","name":"black sesame paste"},{"amount":"90 g","name":"hot water"},{"amount":"300 g ","name":"vanilla syrup"}],"steps":["Scrape up the thick sesame paste settled at the bottom and mix thoroughly with the separated oil until smooth and evenly combined.","Put 60g black sesame paste in milk pitcher.","Add 90g hot water into the black sesame paste pitcher.","Stir and use the hot water to open up the paste. Use electric whisker to mix water with paste to achieve consistent mixture.","Add 300g vanilla syrup into the mixture.","Stir to mix well. Bottle into squeeze bottle."],"notes":"","deprecated":false},{"id":"94bae102-c287-439d-ac02-c7af1b43fcf6","name":"Jasmine Syrup","category":"Syrups","time":"50 min","prepMinutes":50,"handsOnMinutes":20,"description":"Each batch should fill 2-3 glass bottles.","ingredients":[{"amount":"300 g ","name":"jasmine tea leaves"},{"amount":"2700 g ","name":"hot water (185°F)"},{"amount":"approx. 1500 g ","name":"sugar"}],"steps":["Grab a Pyrex and a cooking pot.","Measure 2700g water using Pyrex (1000 + 1000 + 700) and put into cooking pot.","Heat up water using induction stove until 185°F","Put jasmine tea leaves into hot water. Gently stir to ensure even extraction.","Steep tea for 15min.","Strain out tea concentrate and measure the yield. (should be around 1500-1800g)","Measure sugar to be the same amount as the tea concentrate yield.","Mix sugar into tea concentrate. Make sure all sugar is dissolved."],"notes":"","deprecated":false},{"id":"d4f074c7-5d75-47da-9f82-448b9438d6a0","name":"Pumpkin Syrup (seasonal)","category":"Syrups","time":"15 min","prepMinutes":15,"handsOnMinutes":null,"description":"Each batch will fill a Pyrex. Stock the syrup into squeeze bottle as needed.","ingredients":[{"amount":"148 g","name":"brown sugar"},{"amount":"246 g","name":"hot water"},{"amount":"370 g","name":"pumpkin puree"},{"amount":"370 g","name":"pumpkin butter"}],"steps":["Measure 148g brown sugar into the Pyrex.","Add 246g hot water into the Pyrex. Stir and mix to make sure brown sugar is fully dissolved.","Open a pumpkin puree using can opener. Put 370g pumpkin puree (approx. full can) into the brown sugar mixture.","Measure and put 370g pumpkin butter into the mixture. (Close and store the jar is not fully used)","Stir and mix the mixture until consistent."],"notes":"","deprecated":false},{"id":"0ca1ea74-3511-4dc6-99d1-1e2d33ddcedf","name":"Apricot Jam","category":"Syrups","time":"15 min","prepMinutes":15,"handsOnMinutes":null,"description":"Each batch should fill 1 squeeze bottle.","ingredients":[{"amount":"400 g","name":"apricot jam"},{"amount":"40 g","name":"hot water"}],"steps":["Put 400g apricot jam into the mini blender.","Put 40g hot water into the mini blender.","Stir open the jam using a spoon.","Blend well until consistent."],"notes":"","deprecated":false},{"id":"172a5a02-72dc-46a8-b087-be5d7c9a8db1","name":"Guava Syrup","category":"Syrups","time":"15 min","prepMinutes":15,"handsOnMinutes":null,"description":"","ingredients":[{"amount":"300 g","name":"guava jam"},{"amount":"150 g","name":"hot water"},{"amount":"55 g","name":"lemon juice"},{"amount":"55 g ","name":"simple syrup"}],"steps":["mix everything together using electrical whisk"],"notes":"","deprecated":true},{"id":"9113c075-eab1-4391-b254-995cd8351baa","name":"The Punch Prep","category":"Mocktail Prep","time":"480 min","prepMinutes":480,"handsOnMinutes":90,"description":"The following batch is 14x of the original batch to fulfill the current need. Adjust as business need.","ingredients":[{"amount":"28 pulls","name":"Andres Martinez Geisha espresso"},{"amount":"4200 ml","name":"boiling water"},{"amount":"168 g","name":"honey black tea leaves"},{"amount":"560 g","name":"lemon juice"},{"amount":"1680 g","name":"honey syrup"},{"amount":"7 g","name":"salt"},{"amount":"1750 g","name":"whole milk"},{"amount":"350 g","name":"heavy cream"},{"amount":"1400 g","name":"yakult"}],"steps":["Start prepping the Acid Base [AB]\n\nUsing the Pyrex to measure out 4200 water and put into cooking pot to bring to boil.","Measure out honey black tea leaves into Cambro container. Pour boiling water onto the tea leaves to start steeping for 15 minutes.","Ice bath the tea Cambro to quickly chill the tea to prevent overextraction.","Put 840g water and 840g honey into a cooking pot (AB pot) to make honey syrup.","Heat up the honey syrup and stir until consistent mixture.","Put 7g salt (14 scoops of the pinch spoon) into the AB pot.","Put 560g lemon juice into the AB Pot.","Put 28 pulls (56 shots) Martinez Geisha espresso shots into the AB pot.","Once the tea is chilled. Strain into AB pot. Stir and mix AB pot until consistent.\n\nAB pot is ready.","Measure 1400 g Yakult (about 24 bottles) into a Pyrex","Measure 350g heavy cream and 1750g milk into an empty Cambro (Dairy Base -- DB).","Pour Yakult into DB, and immediately slowly pour AB into DB.","Gently mix the final mixture to encourage consistent curdling. Let the mixture curdle for at least 1 hour room temp.","Strain out curdles using double filter and re-run filtering after the curdles has set the bed for clearer output."],"notes":"*Always pour acid base into dairy base*","deprecated":false},{"id":"281509cf-74e0-4bc9-a2a3-0f216ab0d67b","name":"Ember Prep","category":"Mocktail Prep","time":"480 min","prepMinutes":480,"handsOnMinutes":50,"description":"The following batch is 9x of the original batch to fulfill the current need. Adjust as business need.","ingredients":[{"amount":"18 pulls","name":"Panama Aduara espresso"},{"amount":"2160 g","name":"cranberry juice"},{"amount":"540 g","name":"blueberry sauce"},{"amount":"4.5 g","name":"salt"},{"amount":"1350 g","name":"milk"}],"steps":["Start prepping the Acid Base [AB]\n\nPut 18 pulls (36 shots) of Panama Aduara espresso into a cooking pot (AB)","Measure 2160g cranberry juice using Pyrex and put into AB pot.","Measure 540g blueberry sauce into AB pot.","Put 4.5g (9 scoops of pinch spoon) of salt into AB pot. Stir and mix well until consistent. \n\nAB is ready.","Measure 1350g milk into an empty Cambro as Dairy Base (DB).","Slowly pour AB into DB.","Gently mix the final mixture to encourage consistent curdling. Let the mixture curdle for at least 1 hour room temp.","Strain out curdles using double filter and re-run filtering after the curdles has set the bed for clearer output."],"notes":"*Always pour acid base into dairy base*","deprecated":false},{"id":"fe85c157-820e-494f-8663-bbb9472ab88f","name":"Wither Prep","category":"Mocktail Prep","time":"40 min","prepMinutes":40,"handsOnMinutes":null,"description":"Each batch will fill 1 cold brew container. Double if needed.","ingredients":[{"amount":"900 g","name":"boiling water"},{"amount":"3 bags","name":"genmaicha"},{"amount":"4 batch","name":"Gerse iced pour over "}],"steps":["Measure 900g boiling water from Fellow kettle into a Pyrex.","Put 3 bags of genmaicha into the hot water to steep for 15min.","Make 4 batches of Gerse iced pour over and put into the final container.","Once genmaicha finish steeping, put into the same final container.","Mix well."],"notes":"","deprecated":false},{"id":"040b82c7-f4e5-412b-8097-d7ec66f303cf","name":"Blueberry Sauce","category":"Syrups","time":"20 min","prepMinutes":20,"handsOnMinutes":null,"description":"Actual prep will be different from the recipe due to different weights of fresh blueberries, but keep the same ratio","ingredients":[{"amount":"250 g","name":"fresh blueberries"},{"amount":"250 g","name":"cold water"},{"amount":"150 g","name":"sugar"},{"amount":"40 g","name":"lime juice"}],"steps":["Measure the weight of blueberries and put into a cooking pot.","Measure same amount of cold water into the same cooking pot.","Measure sugar into the same cooking pot using the ratio (blueberries weight / 250 * 150).","Using induction stove to bring the pot to boil. Keep stirring during the heating process.","Once boil turn the heat down to 250℉ and keep stirring for 5min. Lower heat if it is bubbling over, but keep the heat going to maintain a low boil.","After 5 min, take it off heat and strain out blueberry chunks to keep the sauce only.","After straining, add in the target ratio of lime juice to the sauce (blueberry weight / 250 * 40).","Mix well and wait to chill to store."],"notes":"","deprecated":false},{"id":"b53ff27d-c59a-4166-8501-771c472d2aea","deprecated":false,"name":"Cold Brew","category":"Cold Brew","time":"1440 min","prepMinutes":1440,"handsOnMinutes":10,"description":"","ingredients":[{"amount":"15 L","name":"filtered water"},{"amount":"1250 g","name":"Civil La Union coffee beans"},{"amount":"250 g","name":"Insomnia El Paraiso Lychee beans"},{"amount":"2.5 L","name":"water"}],"steps":["Put 15 Liters of water into cold brew bucket.","Grab a cold brew filter bag (under bar ice chest)","Grind the coffee beans in EK43, grind size @ 16, into the filter bag","Tie the bag, and dust off excessive chaff into trash","Put coffee into bucket of water to start steeping for 24 hours.","After 24 hours, strain, and add 2.5 Liters of water to the cold brew concentrate"],"notes":""},{"id":"108ba29a-f943-4f66-a568-6f1296cb0664","deprecated":false,"name":"Dehydrating Orange Slices","category":"Other","time":"5 min","prepMinutes":5,"handsOnMinutes":null,"description":"","ingredients":[{"amount":"several","name":"Orange flesh slices"},{"amount":"1 pc","name":"Dehydration oven"}],"steps":["Make sure all slices of oranges are well supported by the oven racks.","Set mode to dehydrate.","Set temperature to 160℉ and time for 6:00 hours.","Press start."],"notes":""},{"id":"af22ea80-8ef1-4e05-832e-f8c11e81ed7a","deprecated":false,"name":"Wintermelon Syrup","category":"Syrups","time":"15 min","prepMinutes":15,"handsOnMinutes":null,"description":"Each batch should fill 2 bottles.","ingredients":[{"amount":"1 block","name":"wintermelon tea brick"},{"amount":"1000 ml","name":"water"}],"steps":["Put 1000 ml water into cooking pan.","Put wintermelon tea brick into water.","Put cooking pan on induction stove and set temperature to 170℉.","Stir while heating up, and sure the tea brick is full dissolved.","Bottle the syrups once there's no solids in the mixture."],"notes":""},{"id":"501efe8e-f99f-4a6c-8ca4-f335cce069cb","deprecated":false,"name":"Date Syrup","category":"Syrups","time":"300 min","prepMinutes":300,"handsOnMinutes":60,"description":"","ingredients":[{"amount":"2 pc","name":"Shingo pear"},{"amount":"350 g","name":"Red date"},{"amount":"9 L","name":"water"},{"amount":"4000 g ","name":"sugar"}],"steps":["Grab a cooking pot.","Cut up the 2 Shingo pears into smaller pieces and put into the pot.","Add in 350g red date and 9L of water into the pot.","Put the pot onto the induction stove and set temperature to 170℉ to simmer.","Set timer for 4 hours to simmer.","While simmering, when the date starts to soften, crush them to better extract the flavors.","Occasionally stir during simmer to encourage extraction.","Once timer is up, strain out all solids from the pot.","First using a mesh strainer to take out the bigger chunks, then use filter to strain out the residues.","Add 4000g of sugar and stir until all sugar is dissolved. Heat up if necessary."],"notes":""},{"id":"f4cce300-0386-4f37-8710-a9cbe68c70d7","deprecated":false,"name":"Cloudy","category":"Signature Drinks","time":"","prepMinutes":null,"handsOnMinutes":null,"description":"","ingredients":[{"amount":"-","name":"-"}],"steps":["Base 30g date syrup","Add ice water and ristretto shots into base.","Make cream top:\n70g heavy cream + 10g date syrup + 0.5g salt","Top off the americano with cream top.","Garnish with dried date crumbs."],"notes":""},{"id":"73f8cb79-bca2-40ca-8d82-ba85e525e1f5","deprecated":false,"name":"Bumble bee","category":"Signature Drinks","time":"","prepMinutes":null,"handsOnMinutes":null,"description":"","ingredients":[{"amount":"-","name":"-"}],"steps":["Base 20g orange syrup + 150g sparkling water + 150g orange juice. stirred.","Top off with regular espresso.","Garnish with expressed orange peel."],"notes":""},{"id":"3a141913-0241-4150-8743-d83ef7c9b1a8","deprecated":false,"name":"Fist Bump","category":"Signature Drinks","time":"","prepMinutes":null,"handsOnMinutes":null,"description":"","ingredients":[{"amount":"-","name":"-"}],"steps":["Hot:\n15g black sesame syrup + ristretto shots","Steam 150g half \u0026 half.","Iced:\n20g black sesame syrup + ristretto shots stirred with 150g half \u0026 half","Garnish with black sesame seeds."],"notes":""},{"id":"b46752a0-6b13-419f-b8a4-687a14fadd19","deprecated":false,"name":"Jasmine Latte","category":"Signature Drinks","time":"","prepMinutes":null,"handsOnMinutes":null,"description":"","ingredients":[{"amount":"-","name":"-"}],"steps":["Iced:  25g jasmine syrup + 250g milk stirred. Layer regular espresso on top.","Hot: 20g jasmine syrup + 250g steamed milk.","Garnish with dried jasmine flowers."],"notes":""},{"id":"374dea45-841a-4924-83f6-3cd9e83bd9bd","deprecated":false,"name":"Mont Blanc","category":"Signature Drinks","time":"","prepMinutes":null,"handsOnMinutes":null,"description":"","ingredients":[{"amount":"-","name":"-"}],"steps":["Base 10g simple syrup + 150g cold brew","Make orange cream top:\n15g orange syrup + 70g heavy cream + 0.5g salt","Top off with cream top.","Garnish with dried orange slice."],"notes":""},{"id":"3ffadc6a-34f6-4e1b-a101-8cdc424cb427","deprecated":false,"name":"Pumpkin Spice Latte","category":"Signature Drinks","time":"","prepMinutes":null,"handsOnMinutes":null,"description":"","ingredients":[{"amount":"-","name":"-"}],"steps":["Iced: 35g pumpkin syrup + 250g milk + regular espresso. stirred.","Hot: 30g pumpkin syrup + 250g steamed milk.","Garnish with cracker + cinnamon powder."],"notes":""},{"id":"a94a0085-55af-4ce5-b1fa-bfbe2b41b1cd","deprecated":true,"name":"Iced Coconut Latte","category":"Signature Drinks","time":"","prepMinutes":null,"handsOnMinutes":null,"description":"","ingredients":[{"amount":"-","name":"-"}],"steps":["Base: 15g simple syrup + 50g milk + 200g coconut milk. stirred.","Top off with regular espresso."],"notes":""},{"id":"306c0ef3-5b56-4121-b86e-f25f60240993","deprecated":false,"name":"Flower Frog","category":"Signature Drinks","time":"","prepMinutes":null,"handsOnMinutes":null,"description":"","ingredients":[{"amount":"-","name":"-"}],"steps":["Base: 20g jasmine syrup + 100g orange juice + 100g sparkling water.","Top off with matcha.","Garnish with dried jasmine flowers."],"notes":""},{"id":"9c157ad5-1abe-4022-93fe-9f4dccb2e538","deprecated":false,"name":"Pumpkin Cream Hojicha","category":"Signature Drinks","time":"","prepMinutes":null,"handsOnMinutes":null,"description":"","ingredients":[{"amount":"-","name":"-"}],"steps":["Base: 150g oat milk + hojicha","Make pumpkin cream top:\n30g pumpkin syrup + 60g heavy cream + dash of cinnamon powder","Top off with cream top, no garnish."],"notes":""}]}</script>
   <script src="firebase-config.js"></script>
+  <script src="../rnd/firebase-config.js"></script>
   <script>
   (() => {
     'use strict';
@@ -816,6 +833,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       const uid = event.detail.uid;
       isAdmin = !!(uid && uid === window.YIHUI_FIREBASE_CONFIG?.adminUid);
       if (!isAdmin && editorState) finishEditor();
+      if (!isAdmin && !$('rndImportWrap').classList.contains('hidden')) closeRndImport();
       if(startupConfirmed)render();else updateAdminUI();
       seedVisibility();
       if (uid && !isAdmin) {
@@ -1005,6 +1023,8 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       $('adminLabel').classList.toggle('hidden', !isAdmin);
       $('manageActions').classList.toggle('hidden', !isAdmin);$('recipeBackupAdmin').classList.toggle('hidden',!isAdmin);$('recipeBackupGuest').classList.toggle('hidden',isAdmin);
       $('newBtn').classList.toggle('hidden', !isAdmin);
+      $('rndImportBtn').classList.toggle('hidden', !isAdmin);
+      $('rndImportBtn').disabled=!cloudReady||!cloudInitialized;
       $('exportBtn').disabled=$('portableBtn').disabled=!startupConfirmed;
       $('importBtn').disabled=!startupConfirmed||!cloudReady||!cloudInitialized;
       seedVisibility();
@@ -1052,18 +1072,18 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     function lockAdmin() {
       isAdmin = false;
       closeTools();
-      closeCategoryDelete(); closeCategories(); finishEditor(); closeConfirm(); closeLogin();$('recipeBackupDialog').close();
+      closeCategoryDelete(); closeCategories(); closeRndImport(); finishEditor(); closeConfirm(); closeLogin();$('recipeBackupDialog').close();
       window.YihuiFirebase?.signOut().catch(e=>console.error(e));
       render(); toast('Admin signed out');
     }
-    function openEditor(recipe, duplicate = false) {
+    function openEditor(recipe, duplicate = false, imported = null) {
       if (!isAdmin || editorState) return;
       if (!cloudReady || !cloudInitialized || pendingWrites) {
         toast('Wait for the shared recipe library to finish loading or saving.'); return;
       }
       editing = recipe && !duplicate ? recipe.id : makeId();
-      const obj = recipe || {name:'',category:categoryNames.includes(filter) ? filter : defaultFilter(),time:'',description:'',ingredients:[{amount:'',name:''}],steps:[''],notes:''};
-      $('editorTitle').textContent = duplicate ? 'Duplicate recipe' : recipe ? 'Edit recipe' : 'New recipe';
+      const obj = imported || recipe || {name:'',category:categoryNames.includes(filter) ? filter : defaultFilter(),time:'',description:'',ingredients:[{amount:'',name:''}],steps:[''],notes:''};
+      $('editorTitle').textContent = imported ? 'Review imported recipe' : duplicate ? 'Duplicate recipe' : recipe ? 'Edit recipe' : 'New recipe';
       $('recipeName').value = duplicate ? obj.name.slice(0,103) + ' (Copy)' : obj.name;
       $('recipeCategory').innerHTML = categories().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       $('recipeCategory').value = categoryNames.includes(obj.category) ? obj.category : defaultFilter();
@@ -1072,12 +1092,13 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       ingredientDraft = obj.ingredients.map(i => ({...i})); stepDraft = [...obj.steps];
       const expected = recipe && !duplicate ? (remoteLast?.recipes || []).find(r=>r.id===recipe.id) : null;
       if (recipe && !duplicate && !expected) { editing=null; toast('This recipe changed on another device. Reopen it from the library.'); return; }
-      editorState = {expected, deprecated:recipe && !duplicate && recipe.deprecated === true, saved:null, saving:false, closing:false, blocked:false, failed:false};
+      editorState = {reviewImport:!!imported, expected, deprecated:recipe && !duplicate && recipe.deprecated === true, saved:null, saving:false, closing:false, blocked:false, failed:false};
       const initial = editorSnapshot();
-      editorState.saved = duplicate ? null : initial.signature;
+      editorState.saved = duplicate || imported ? null : initial.signature;
       editorState.initialValidation = initial.validation;
       renderDraft(); $('editorWrap').classList.remove('hidden'); document.body.style.overflow = 'hidden';
-      editorStatus(recipe && !duplicate ? 'Changes save automatically.' : 'Complete the required fields to save.');
+      $('saveRecipe').textContent=imported?'Save recipe':'Done';
+      editorStatus(imported?'Review and select a category, then save to the shared library.':recipe && !duplicate ? 'Changes save automatically.' : 'Complete the required fields to save.');
       if (duplicate) scheduleEditorSave();
       setTimeout(() => $('recipeName').focus(), 30);
     }
@@ -1105,10 +1126,11 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     function finishEditor() {
       clearTimeout(editorSaveTimer); editorSaveTimer=null;
       editorState=null; editing=null; $('editorWrap').classList.add('hidden');
-      document.body.style.overflow = ''; $('saveRecipe').disabled=false;
+      document.body.style.overflow = ''; $('saveRecipe').disabled=false; $('saveRecipe').textContent='Done';
     }
     function closeEditor() {
       if (!editorState) return;
+      if(editorState.reviewImport){if(confirm('Discard this imported draft? It has not been saved.'))finishEditor();return;}
       editorState.closing=true;
       void flushEditorSave();
     }
@@ -1118,6 +1140,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       clearTimeout(editorSaveTimer);
       const draft=editorSnapshot();
       if (state.blocked) return;
+      if(state.reviewImport){editorStatus(draft.validation||'Review the imported recipe, then select Save recipe.',{error:!!draft.validation});return;}
       state.failed=false;
       if (!state.saving) {
         if (draft.signature===state.saved) editorStatus(state.expected?'Changes saved.':'Complete the required fields to save.');
@@ -1129,7 +1152,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     async function flushEditorSave() {
       clearTimeout(editorSaveTimer); editorSaveTimer=null;
       const state=editorState;
-      if (!state || !isAdmin || state.saving) return;
+      if (!state || !isAdmin || state.saving || state.reviewImport) return;
       if (state.blocked) {state.closing=false;return;}
       while (editorState===state && isAdmin) {
         const draft=editorSnapshot();
@@ -1206,7 +1229,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       // The HTML source has static hidden modal styles; restore static state.
       snapshot.querySelectorAll('.modal-wrap').forEach(node=>node.classList.add('hidden'));
       snapshot.querySelector('#manageActions').classList.add('hidden');snapshot.querySelector('#recipeBackupDialog').removeAttribute('open');snapshot.body.classList.remove('recipe-menu-open');
-      snapshot.querySelector('#newBtn').classList.add('hidden');
+      snapshot.querySelector('#newBtn').classList.add('hidden');snapshot.querySelector('#rndImportBtn').classList.add('hidden');
       snapshot.querySelector('#toolsMenu').classList.add('hidden');
       snapshot.querySelector('#toolsBtn').setAttribute('aria-expanded','false');
       snapshot.querySelector('#adminLabel').classList.add('hidden');
@@ -1462,6 +1485,76 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
       if (action === 'duplicate') openEditor(r,true);
       if (action === 'delete') {pendingDelete=r.id; $('confirmCopy').textContent='Delete “'+r.name+'”? This will change the shared Firebase recipe library for all staff.'; $('confirmWrap').classList.remove('hidden'); document.body.style.overflow='hidden';}
     });
+    // Read only the R&D workspace using its existing Firebase project and rules.
+    // The four-digit lookup code is not a password; publishing still requires recipe admin access.
+    let rndReaderPromise=null,rndImportGeneration=0;
+    function rndImportStatus(message,error=false){$('rndImportStatus').textContent=message;$('rndImportStatus').dataset.error=String(error);}
+    function openRndImport(){
+      if(!isAdmin||editorState||!cloudReady||!cloudInitialized||pendingWrites){toast('Wait for the shared library to finish loading or saving.');return;}
+      const incoming=new URLSearchParams(location.search).get('rnd');
+      $('rndImportCode').value=/^\d{4}$/.test(incoming||'')?incoming:'';
+      $('loadRndImport').disabled=false;rndImportStatus('');$('rndImportWrap').classList.remove('hidden');document.body.style.overflow='hidden';setTimeout(()=>$('rndImportCode').focus(),30);
+    }
+    function closeRndImport(){
+      rndImportGeneration++;$('rndImportWrap').classList.add('hidden');document.body.style.overflow='';$('loadRndImport').disabled=false;rndImportStatus('');
+    }
+    function withRndTimeout(promise,ms=15000){
+      let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('R&D connection timed out. Please retry.')),ms)})]).finally(()=>clearTimeout(timer));
+    }
+    async function getRndReader(){
+      if(!rndReaderPromise)rndReaderPromise=(async()=>{
+        const config=window.YIHUI_RND_FIREBASE_CONFIG;
+        if(!config?.databaseURL||!config?.apiKey)throw Error('R&D connection is unavailable. Refresh both apps and try again.');
+        const [appSdk,authSdk,dbSdk]=await Promise.all([
+          import('https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js')
+        ]);
+        const app=appSdk.getApps().find(a=>a.name==='yihui-rnd')||appSdk.initializeApp(config,'yihui-rnd');
+        const auth=authSdk.getAuth(app);await auth.authStateReady();
+        if(!auth.currentUser)await authSdk.signInAnonymously(auth);
+        return {dbSdk,database:dbSdk.getDatabase(app)};
+      })().catch(error=>{rndReaderPromise=null;throw error;});
+      return rndReaderPromise;
+    }
+    async function findRndRecipe(code){
+      const {dbSdk,database}=await getRndReader();
+      // A server-confirmed connection is required; never use a stale offline UID.
+      let unsubscribe,timer;
+      try{
+        await new Promise((resolve,reject)=>{
+          timer=setTimeout(()=>reject(Error('R&D is offline. Check your connection and retry.')),10000);
+          unsubscribe=dbSdk.onValue(dbSdk.ref(database,'.info/connected'),snapshot=>{if(snapshot.val()===true)resolve()},reject);
+        });
+      }finally{clearTimeout(timer);unsubscribe?.()}
+      const snapshot=await dbSdk.get(dbSdk.ref(database,'rnd/workspace')),raw=snapshot.val();
+      if(typeof raw?.payload!=='string')throw Error('No R&D workspace is available.');
+      const workspace=JSON.parse(raw.payload);
+      if(!Array.isArray(workspace?.projects))throw Error('R&D workspace format is invalid.');
+      const matches=workspace.projects.flatMap(p=>Array.isArray(p.versions)?p.versions:[]).filter(v=>v.recipeTransfer?.code===code);
+      if(matches.length!==1)throw Error(matches.length?'This UID is ambiguous. Generate a new one in R&D.':'UID not found. Check the code and make sure it is synced in R&D.');
+      const recipe=matches[0].recipeTransfer.recipe;
+      if(!recipe||typeof recipe.name!=='string'||!Array.isArray(recipe.ingredients)||!Array.isArray(recipe.steps)||
+        recipe.ingredients.some(a=>!a||typeof a.amount!=='string'||typeof a.name!=='string')||recipe.steps.some(a=>typeof a!=='string'))throw Error('Invalid formulation. Generate the UID again in R&D.');
+      const category=categoryNames.includes('Signature Drinks')?'Signature Drinks':categoryNames.includes(filter)?filter:defaultFilter();
+      return normalize({...recipe,category,id:makeId(),deprecated:false});
+    }
+    $('rndImportBtn').addEventListener('click',openRndImport);
+    $('closeRndImport').addEventListener('click',closeRndImport);
+    $('rndImportWrap').addEventListener('click',e=>{if(e.target===$('rndImportWrap'))closeRndImport()});
+    $('rndImportCode').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
+    $('rndImportForm').addEventListener('submit',async e=>{
+      e.preventDefault();if(!isAdmin||$('loadRndImport').disabled)return;
+      const code=$('rndImportCode').value.trim();if(!/^\d{4}$/.test(code)){rndImportStatus('Enter all four digits, including any leading zero.',true);return;}
+      const generation=++rndImportGeneration;$('loadRndImport').disabled=true;rndImportStatus('Looking up formulation…');
+      try{
+        const recipe=await withRndTimeout(findRndRecipe(code),25000);
+        if(generation!==rndImportGeneration||!isAdmin)return;
+        if(editorState||!cloudReady||!cloudInitialized||pendingWrites)throw Error('Wait for the shared library to finish saving, then try again.');
+        closeRndImport();openEditor(null,false,recipe);
+      }catch(error){if(generation===rndImportGeneration)rndImportStatus(error.message||'Unable to load formulation. Please retry.',true);}
+      finally{if(generation===rndImportGeneration)$('loadRndImport').disabled=false;}
+    });
     $('newBtn').addEventListener('click',()=>{if(isAdmin)openEditor();});
     $('closeEditor').addEventListener('click',closeEditor);
     $('cancelEditor').addEventListener('click',()=>{if(editorState&&!editorState.saving){finishEditor();if(remoteLast)applyCloud(remoteLast);}});
@@ -1493,7 +1586,14 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
     $('stepEditor').addEventListener('input',event=>{if(!isAdmin)return;if(event.target.matches('[data-step]')){stepDraft[Number(event.target.dataset.step)]=event.target.value;scheduleEditorSave();}});
     $('ingredientEditor').addEventListener('click',event=>{if(!isAdmin)return;const button=event.target.closest('[data-remove-ing]');if(!button)return;ingredientDraft.splice(Number(button.dataset.removeIng),1);renderDraft();scheduleEditorSave();});
     $('stepEditor').addEventListener('click',event=>{if(!isAdmin)return;const button=event.target.closest('[data-remove-step]');if(!button)return;stepDraft.splice(Number(button.dataset.removeStep),1);renderDraft();scheduleEditorSave();});
-    $('recipeForm').addEventListener('submit',event=>{event.preventDefault();closeEditor();});
+    $('recipeForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      if(editorState?.reviewImport){
+        const draft=editorSnapshot();if(draft.validation){editorStatus(draft.validation,{error:true});return;}
+        editorState.reviewImport=false;
+      }
+      closeEditor();
+    });
     ['closeConfirm','cancelDelete'].forEach(id=>$(id).addEventListener('click',closeConfirm));
     $('confirmWrap').addEventListener('click',event=>{if(event.target===$('confirmWrap'))closeConfirm();});
     $('confirmDelete').addEventListener('click',()=>{
@@ -1536,6 +1636,7 @@ html.yh-native-ripple::view-transition-new(yh-wave) {
        else if(!$('categoryDeleteWrap').classList.contains('hidden'))closeCategoryDelete();
       else if(!$('categoryWrap').classList.contains('hidden'))closeCategories();
       else if(!$('confirmWrap').classList.contains('hidden'))closeConfirm();
+      else if(!$('rndImportWrap').classList.contains('hidden'))closeRndImport();
       else if(!$('editorWrap').classList.contains('hidden'))closeEditor();
       else if(!$('loginWrap').classList.contains('hidden'))closeLogin();
     });
